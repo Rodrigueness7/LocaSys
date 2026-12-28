@@ -18,11 +18,11 @@ const addFile = async (req, res) => {
     const finishPeriod = new Date(items.find(item => item).finishPeriod).toLocaleDateString('pt-br', {timeZone: 'UTC'})
     
     addLog.CreateLog(branch.dataValues.branch, 'Adicionado', `Importado a tabela do período: ${initPeriod} à ${finishPeriod} da`, req)
-    storage.deleteFile();
+    storage.deleteFile().catch(error => console.log(error.message));
     res.status(200).json({ successMessage: 'Add successfully' });
 
   } catch (error) {
-    storage.deleteFile();
+    storage.deleteFile().catch(error => console.log(error.message));
     res.status(400).json({ errorMessage: error.message });
   }
 };
