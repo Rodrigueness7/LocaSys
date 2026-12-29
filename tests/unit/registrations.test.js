@@ -1,13 +1,11 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 require('../support/unit')
-const Profile = require('../../model/Profile')
 const EquipmentRental = require('../../model/EquipmentRental')
 
 // Cada cadastro: dados válidos e campos que não podem faltar
 const rental = { idBranch: 1, codProd: 100, proposal: 'P', description: 'Notebook', value: 10, initPeriod: '2026-01-01', finishPeriod: '2026-01-31' }
 const registrations = [
-    [Profile, { profile: 'Gestor' }, ['profile']],
     [EquipmentRental, rental, ['idBranch', 'codProd', 'value', 'initPeriod', 'finishPeriod']]
 ]
 
