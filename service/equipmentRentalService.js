@@ -7,6 +7,7 @@ const { defined } = require('./validation')
 const { conditionDate } = require('../constant/conditionDate')
 const { dateLocalTime, toDate } = require('../constant/localTime')
 const { readXlsx } = require('../content/readFile/xlsx')
+const { inspectXlsx } = require('../content/readFile/inspectXlsx')
 const storage = require('../content/storageFile/storage')
 
 const attributes = ['idEquipmentRental', 'codProd', 'proposal', 'description', 'init', 'finish', 'entry', 'output', 'value', 'initPeriod', 'finishPeriod']
@@ -78,6 +79,37 @@ const createAll = async (rows, data) => {
     return period
 }
 
+const simplify = (text) => text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+// A planilha pode trazer "COQUEIRO" para a filial "Coqueiro-53". Só vale se houver uma única filial possível
+const findBranchByTexts = (texts, branches) => {
+    const names = branches.map(({ idBranch, branch }) => ({ idBranch, name: simplify(branch) }))
+
+    const branchOf = (text) => {
+        const value = simplify(text)
+        const equal = names.find(({ name }) => name === value)
+        if (equal) return equal.idBranch
+
+        const similar = value.length < 4 ? [] : names.filter(({ name }) => name.startsWith(value) || (name.length >= 4 && value.startsWith(name)))
+        return similar.length === 1 ? similar[0].idBranch : null
+    }
+
+    const found = new Set(texts.flat().map(branchOf).filter(Boolean))
+    return found.size === 1 ? [...found][0] : null
+}
+
+// Lê a planilha escolhida, sem gravar nada, para a tela já preencher os campos
+const inspectSpreadsheet = async (file) => {
+    const data = file && inspectXlsx(file.buffer)
+    if (!data) {
+        throw new Error('Não foi possível reconhecer a tabela nessa planilha. Preencha os campos manualmente')
+    }
+
+    const { texts, ...fields } = data
+    const branches = await Branch.findAll({ where: { deletionDate: null } })
+    return { ...fields, idBranch: findBranchByTexts(texts, branches) }
+}
+
 const importSpreadsheet = async (data, idUser) => {
     try {
         const period = await createAll(await readXlsx(data), data)
@@ -96,4 +128,4 @@ const removePeriod = async (data, idUser) => {
     await logService.register({ action: 'Deletado', description: `Deletado a tabela do período: ${await describePeriod(period)}`, idUser })
 }
 
-module.exports = { findAll, findById, find, createAll, importSpreadsheet, removePeriod }
+module.exports = { findAll, findById, find, createAll, inspectSpreadsheet, importSpreadsheet, removePeriod }

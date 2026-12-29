@@ -24,6 +24,58 @@ const importSpreadsheet = async (values = [[100, 1234.56], [200, 10]], dates = p
     return system.request('POST', '/addEquipmentRental', { token: admin, body: { cell1: 'A1', cell2: `H${values.length + 1}`, ...dates } })
 }
 
+// Como a planilha da locadora: textos acima, colunas mescladas (com vazios no meio) e uma linha de total no fim
+const rentalSpreadsheet = ({ branches = ['CENTRO', 'CENTRO'], above = [], header = 'Nº K&M' } = {}) => {
+    const rows = [['LOCADORA'], ...above, [],
+        ['', '', '', header, '', 'Proposta', 'Cliente', 'Descrição', 'Início', 'Fim', 'Entrada', 'Saída', 'Dias', '', 'Valor'],
+        ...branches.map((branch, index) => ['', '', '', 100 + index, '', 'PL1', branch, 'MONITOR', '01/01/2026', '', '', '', 'Mensal', '', 21.99]),
+        ['', '', '', '', '', '', '', 'TOTAL', '', '', '', '', '', '', 43.98]]
+    const book = xlsx.utils.book_new()
+    xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), 'Dados')
+    const form = new FormData()
+    form.append('file', new Blob([xlsx.write(book, { type: 'buffer', bookType: 'xlsx' })]), 'planilha.xlsx')
+    return form
+}
+const inspect = (options) => system.request('POST', '/inspectEquipmentRental', { token: admin, body: rentalSpreadsheet(options) })
+
+test('lê as células, o período e a filial da planilha, sem gravar nada', async () => {
+    const [{ idBranch, branch }] = await system.tables.branch.findAll({ order: ['idBranch'] })
+    const name = branch.toUpperCase()
+    const { status, body } = await inspect({ branches: [name, name], above: [['Período: 30/03/2026 a 30/04/2026']] })
+
+    assert.equal(status, 200)
+    assert.deepEqual(body, { cell1: 'D4', cell2: 'O6', total: 2, initPeriod: '2026-03-30', finishPeriod: '2026-04-30', idBranch })
+    assert.equal(await system.tables.equipmentRental.count(), 0)
+})
+
+test('as células lidas importam só as linhas de equipamento, sem o total', async () => {
+    const { body: { cell1, cell2 } } = await inspect()
+    await system.request('POST', '/uploadFile', { token: admin, body: rentalSpreadsheet() })
+    assert.equal((await system.request('POST', '/addEquipmentRental', { token: admin, body: { cell1, cell2, ...period } })).status, 200)
+
+    const saved = await system.tables.equipmentRental.findAll({ raw: true })
+    assert.deepEqual(saved.map(item => item.codProd), [100, 101])
+    await system.tables.equipmentRental.destroy({ where: {} })
+})
+
+test('aceita a planilha de outra locadora, com outro título na coluna do código', async () => {
+    const form = () => rentalSpreadsheet({ header: 'Patrimônio' })
+    const { body: { cell1, cell2 } } = await inspect({ header: 'Patrimônio' })
+    await system.request('POST', '/uploadFile', { token: admin, body: form() })
+    assert.equal((await system.request('POST', '/addEquipmentRental', { token: admin, body: { cell1, cell2, ...period } })).status, 200)
+    assert.equal(await system.tables.equipmentRental.count(), 2)
+    await system.tables.equipmentRental.destroy({ where: {} })
+})
+
+test('deixa vazio o que a planilha não informa e avisa quando não reconhece a tabela', async () => {
+    const { body } = await inspect({ branches: ['LOJA DESCONHECIDA'], above: [['Emitido em 05/05/2026']] })
+    assert.deepEqual([body.initPeriod, body.finishPeriod, body.idBranch], [null, null, null])
+
+    const unknown = await inspect({ header: 'Referência' })
+    assert.equal(unknown.status, 400)
+    assert.match(unknown.body.errorMessage, /Preencha os campos manualmente/)
+})
+
 test('importa a planilha com códigos, datas e valores certos', async () => {
     assert.equal((await importSpreadsheet()).status, 200)
 

@@ -7,6 +7,8 @@ const findId = handleRequest((req) => equipmentRentalService.findById(req.params
 
 const find = handleRequest((req) => equipmentRentalService.find(req.body))
 
+const inspectFile = handleRequest((req) => equipmentRentalService.inspectSpreadsheet(req.file))
+
 const addFile = handleRequest(async (req) => {
     await equipmentRentalService.importSpreadsheet(req.body, req.user.idUser)
     return { successMessage: 'Add successfully' }
@@ -17,4 +19,4 @@ const removerAll = handleRequest(async (req) => {
     return { successMessage: 'Deleted all equipment rental' }
 })
 
-module.exports = { addFile, findAll, find, findId, removerAll }
+module.exports = { inspectFile, addFile, findAll, find, findId, removerAll }

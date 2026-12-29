@@ -38,6 +38,7 @@ test('usuário comum não acessa o que o perfil não permite', async () => {
         ['POST', '/addUser_sector', { idUser: 2, idSector: 1 }],
         ['PUT', '/transferEquipment/1', { idBranch: 1 }],
         ['PUT', '/inactivateUser/1', { deletionDate: '01/01/2026' }],
+        ['POST', '/inspectEquipmentRental'],
         ['DELETE', '/deleteFile']
     ]
 

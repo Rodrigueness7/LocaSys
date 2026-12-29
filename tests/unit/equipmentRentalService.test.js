@@ -1,5 +1,6 @@
 const { test, beforeEach, afterEach, mock } = require('node:test')
 const assert = require('node:assert/strict')
+const xlsx = require('xlsx')
 const { stubModel, argumentsOf } = require('../support/unit')
 const EquipmentRental = require('../../model/EquipmentRental')
 const Branch = require('../../model/Branch')
@@ -29,6 +30,23 @@ test('uma linha inválida impede a gravação de todas', async () => {
         }
     }
     assert.equal(rentals.bulkCreate.mock.callCount(), 0)
+})
+
+const spreadsheet = (...texts) => {
+    const rows = [['Nº K&M', 'Cliente', 'Descrição', 'Valor'], ...texts.map(text => [100, text, 'MONITOR', 10])]
+    const book = xlsx.utils.book_new()
+    xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), 'Dados')
+    return { buffer: xlsx.write(book, { type: 'buffer', bookType: 'xlsx' }) }
+}
+
+test('reconhece a filial mesmo escrita de outro jeito, mas nunca escolhe entre duas', async () => {
+    stubModel(Branch, { list: [{ idBranch: 1, branch: 'Mega Center' }, { idBranch: 2, branch: 'Coqueiro-53' }, { idBranch: 3, branch: 'Matriz A' }, { idBranch: 4, branch: 'Matriz B' }] })
+    const branchOf = async (...texts) => (await equipmentRentalService.inspectSpreadsheet(spreadsheet(...texts))).idBranch
+
+    assert.equal(await branchOf('MEGA CENTER', 'MEGA CENTER'), 1)
+    assert.equal(await branchOf('COQUEIRO'), 2)
+    assert.equal(await branchOf('MATRIZ'), null)
+    assert.equal(await branchOf('MEGA CENTER', 'COQUEIRO'), null)
 })
 
 test('exige filial e período, e recusa planilha vazia ou período já importado', async () => {
