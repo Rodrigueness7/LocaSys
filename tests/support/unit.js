@@ -9,6 +9,7 @@ Object.assign(process.env, {
     secret_key: 'chave-usada-somente-nos-testes'
 })
 
+const { mock } = require('node:test')
 const jwt = require('jsonwebtoken')
 
 const requestOf = (data = {}, changes = {}) => ({
@@ -26,4 +27,25 @@ const createResponse = () => ({
     json(body) { this.body = body; return this }
 })
 
-module.exports = { requestOf, createResponse }
+// Troca as consultas de um model por respostas prontas. Sem indicar nada, o banco parece vazio
+const stubModel = (model, { found = null, repeated = null, list = [], count = 0 } = {}) => ({
+    findByPk: mock.method(model, 'findByPk', async () => found),
+    findOne: mock.method(model, 'findOne', async () => repeated),
+    findAll: mock.method(model, 'findAll', async () => list),
+    count: mock.method(model, 'count', async () => count),
+    create: mock.method(model, 'create', async () => {}),
+    bulkCreate: mock.method(model, 'bulkCreate', async () => {}),
+    destroy: mock.method(model, 'destroy', async () => {}),
+    update: mock.method(model, 'update', async () => {})
+})
+
+// Registro já gravado: guarda o que foi pedido para alterar
+const savedItem = (values) => ({
+    ...values,
+    update: mock.fn(async function (changes) { Object.assign(this, changes) }),
+    destroy: mock.fn(async () => {})
+})
+
+const argumentsOf = (mocked, call = 0) => mocked.mock.calls[call]?.arguments
+
+module.exports = { requestOf, createResponse, stubModel, savedItem, argumentsOf }
