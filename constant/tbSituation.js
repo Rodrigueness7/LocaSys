@@ -1,21 +1,2 @@
-const db = require('../database/db')
-const { Sequelize } = require('sequelize')
-
-const tbSituation = db.define('Situations', {
-  idSituation: {
-    allowNull: false,   
-    autoIncrement: true,
-    primaryKey: true,
-    type: Sequelize.INTEGER
-  },
-    situation: {
-    type: Sequelize.STRING(40),
-    allowNull: false
-  }
-})
-
-module.exports = tbSituation;
-
-
-    
-
+// Ponte temporária: a tabela é definida em model/Situation.js
+module.exports = require('../model/Situation')

@@ -18,7 +18,7 @@ test('erro na regra de negócio vira resposta 400 com a mensagem', async () => {
 })
 
 test('falha ao gravar o log não interrompe a operação', async () => {
-    mock.method(Log.prototype, 'insertLog', async () => { throw new Error('banco fora do ar') })
+    mock.method(Log, 'create', async () => { throw new Error('banco fora do ar') })
     const warning = mock.method(console, 'error', () => {})
     await logService.register({ action: 'Adicionado', description: 'Setor', idUser: 1 })
     assert.equal(warning.mock.callCount(), 1)

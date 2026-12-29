@@ -1,20 +1,8 @@
-const Situation = require('../model/Situation')
+const situationService = require('../service/situationService')
+const { handleRequest } = require('./handleRequest')
 
-const findAll = async (req, res) => {
-    try {
-        await Situation.select(res)
-    } catch (error) {
-        res.status(500).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => situationService.findAll())
 
-const findById = async (req, res) => {
-    try {
-        const id = req.params.id    
-        await Situation.find(id, res)
-    } catch (error) {
-        res.status(500).json({ errorMessage: error.message })
-    }   
-}
+const findById = handleRequest((req) => situationService.findById(req.params.id))
 
-module.exports = {findAll, findById}
+module.exports = { findAll, findById }

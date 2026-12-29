@@ -1,15 +1,6 @@
-const Log = require("../model/Log")
-const DecodeToken = require('../constant/decodeToken')
+// Ponte temporária: usar service/logService.js
+const logService = require('../service/logService')
 
-function CreateLog(data, action, description, req) {
-    let log = new Log({
-        idLog: 0,
-        action: action,
-        description: description + ' ' + data,
-        idUser: DecodeToken.DecryptToken(req).idUser
-    })
-    
-    return log.insertLog(log)
-}
+const CreateLog = (data, action, description, req) => logService.register({ action, description: `${description} ${data}`, idUser: req.user.idUser })
 
-module.exports = {CreateLog}
+module.exports = { CreateLog }
