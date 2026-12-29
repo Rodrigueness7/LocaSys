@@ -1,6 +1,6 @@
 const db = require('../database/db')
 const {Sequelize} = require('sequelize')
-const tbSupplier = require('../constant/tbSupplier')
+const Supplier = require('./Supplier')
 
 const Contact = db.define('Contacts', {
   idContact: {
@@ -63,6 +63,6 @@ const Contact = db.define('Contacts', {
   }
 })
 
-Contact.belongsTo(tbSupplier, {foreignKey: 'idSupplier'})
+Contact.belongsTo(Supplier, {foreignKey: 'idSupplier'})
 
 module.exports = Contact

@@ -35,6 +35,15 @@ test('importa a planilha com códigos, datas e valores certos', async () => {
     assert.equal(item.finish, null)
 })
 
+test('busca um aluguel pelo id e pelos filtros', async () => {
+    const { idEquipmentRental } = await system.tables.equipmentRental.findOne({ where: { codProd: 200 } })
+    const found = await system.request('GET', `/findEquipmentRentalId/${idEquipmentRental}`, { token: admin })
+    assert.deepEqual([found.status, found.body.codProd], [200, 200])
+
+    const { status, body } = await system.request('GET', '/findEquipmentRental', { token: admin })
+    assert.deepEqual([status, body.length], [200, 2])
+})
+
 test('não importa o mesmo período duas vezes para a filial', async () => {
     assert.equal((await importSpreadsheet()).status, 400)
     assert.equal(await system.tables.equipmentRental.count(), 2)

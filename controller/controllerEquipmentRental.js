@@ -1,61 +1,20 @@
-const xlsx = require('../content/readFile/xlsx')
-const EquipmentRental = require('../model/EquipmentRental')
-const storage = require('../content/storageFile/storage')
-const addLog = require('../constant/addLog');
-const tbBranch = require('../constant/tbBranch');
+const equipmentRentalService = require('../service/equipmentRentalService')
+const { handleRequest } = require('./handleRequest')
 
-const addFile = async (req, res) => {
-  try {
-    const items = await xlsx.readXlsx(req.body);
+const findAll = handleRequest(() => equipmentRentalService.findAll())
 
-    await EquipmentRental.insertAll(items.map(item => new EquipmentRental(item)));
+const findId = handleRequest((req) => equipmentRentalService.findById(req.params.idEquipmentRental))
 
-    const branch = await tbBranch.findOne({where: {idBranch: req.body.idBranch}})
-    const initPeriod = new Date(items.find(item => item).initPeriod).toLocaleDateString('pt-br', {timeZone: 'UTC'})
-    const finishPeriod = new Date(items.find(item => item).finishPeriod).toLocaleDateString('pt-br', {timeZone: 'UTC'})
-    
-    addLog.CreateLog(branch.dataValues.branch, 'Adicionado', `Importado a tabela do período: ${initPeriod} à ${finishPeriod} da`, req)
-    storage.deleteFile().catch(error => console.log(error.message));
-    res.status(200).json({ successMessage: 'Add successfully' });
+const find = handleRequest((req) => equipmentRentalService.find(req.body))
 
-  } catch (error) {
-    storage.deleteFile().catch(error => console.log(error.message));
-    res.status(400).json({ errorMessage: error.message });
-  }
-};
+const addFile = handleRequest(async (req) => {
+    await equipmentRentalService.importSpreadsheet(req.body, req.user.idUser)
+    return { successMessage: 'Add successfully' }
+})
 
-const findAll = async (req, res) => {
-    try {
-        await EquipmentRental.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-const find = async (req, res) => {
-    try {
-        await EquipmentRental.select(req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-const findId = async (req, res) => {
-    try {
-        await EquipmentRental.selectId(req.params.idEquipmentRental, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-const removerAll = async (req, res) => {
-    try {
-        await EquipmentRental.delete(res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-
+const removerAll = handleRequest(async (req) => {
+    await equipmentRentalService.removePeriod(req.body, req.user.idUser)
+    return { successMessage: 'Deleted all equipment rental' }
+})
 
 module.exports = { addFile, findAll, find, findId, removerAll }

@@ -1,6 +1,6 @@
 const db = require('../database/db')
 const {Sequelize} = require('sequelize')
-const tbProfile = require('../constant/tbProfile')
+const Profile = require('./Profile')
 
 const User = db.define('Users', {
   idUser: {
@@ -47,6 +47,6 @@ const User = db.define('Users', {
   }
 })
 
-User.belongsTo(tbProfile, {foreignKey: 'idProfile'})
+User.belongsTo(Profile, {foreignKey: 'idProfile'})
 
 module.exports = User

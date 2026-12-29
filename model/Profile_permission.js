@@ -1,7 +1,7 @@
 const db = require('../database/db')
 const { Sequelize } = require('sequelize')
-const tbPermission = require('../constant/tbPermission')
-const tbProfile = require('../constant/tbProfile')
+const Permission = require('./Permission')
+const Profile = require('./Profile')
 
 const Profile_permission = db.define('Profile_permissions', {
   idProfile_permission: {
@@ -32,7 +32,7 @@ const Profile_permission = db.define('Profile_permissions', {
   },
 })
 
-Profile_permission.belongsTo(tbProfile, { foreignKey: 'idProfile' })
-Profile_permission.belongsTo(tbPermission, { foreignKey: 'idPermission' })
+Profile_permission.belongsTo(Profile, { foreignKey: 'idProfile' })
+Profile_permission.belongsTo(Permission, { foreignKey: 'idPermission' })
 
 module.exports = Profile_permission

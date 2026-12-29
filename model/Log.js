@@ -1,6 +1,6 @@
 const db = require('../database/db')
 const { Sequelize } = require('sequelize')
-const tbUser = require('../constant/tbUser')
+const User = require('./User')
 
 const Log = db.define('Logs', {
   idLog: {
@@ -31,6 +31,6 @@ const Log = db.define('Logs', {
   }
 })
 
-Log.belongsTo(tbUser, { foreignKey: 'idUser' })
+Log.belongsTo(User, { foreignKey: 'idUser' })
 
 module.exports = Log

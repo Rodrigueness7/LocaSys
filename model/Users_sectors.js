@@ -1,7 +1,7 @@
 const db = require('../database/db')
 const {Sequelize} = require('sequelize')
-const tbUser = require('../constant/tbUser')
-const tbSector = require('../constant/tbSector')
+const User = require('./User')
+const Sector = require('./Sector')
 
 const Users_sectors = db.define('user_sectors', {
   idUserSector: {
@@ -28,7 +28,7 @@ const Users_sectors = db.define('user_sectors', {
   }
 }, { tableName: 'users_sectors' })
 
-Users_sectors.belongsTo(tbUser, { foreignKey: 'idUser' })
-Users_sectors.belongsTo(tbSector, { foreignKey: 'idSector' })
+Users_sectors.belongsTo(User, { foreignKey: 'idUser' })
+Users_sectors.belongsTo(Sector, { foreignKey: 'idSector' })
 
 module.exports = Users_sectors

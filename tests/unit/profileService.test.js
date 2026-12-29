@@ -2,7 +2,7 @@ const { test, mock, beforeEach, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 const { stubModel, savedItem, argumentsOf } = require('../support/unit')
 const Profile = require('../../model/Profile')
-const User = require('../../constant/tbUser')
+const User = require('../../model/User')
 const logService = require('../../service/logService')
 const profileService = require('../../service/profileService')
 

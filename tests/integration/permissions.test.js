@@ -91,3 +91,13 @@ test('exportação ignora o caminho enviado na requisição', async () => {
     assert.ok(fs.existsSync(path.join(process.env.EXPORT_DIR, 'equipment.xlsx')))
     assert.deepEqual(fs.readdirSync(system.workDirectory).filter(name => name.startsWith('fora')), [])
 })
+
+test('cada relatório em PDF é gerado por completo, não só o primeiro', async () => {
+    await system.tables.equipment.create({ idEquipment: 1, codProd: 1, equipment: 'Dell', idTypeEquipment: 1, value: 1, idBranch: 1, idUser: 1, idSupplier: 1, entryDate: '2026-01-01', idSituation: 1 })
+
+    for (const attempt of [1, 2]) {
+        assert.equal((await system.request('POST', '/exportFilePdf', { token: admin, body: {} })).status, 200)
+        const content = fs.readFileSync(path.join(process.env.EXPORT_DIR, 'equipment.pdf'), 'latin1')
+        assert.ok(content.startsWith('%PDF') && content.trimEnd().endsWith('%%EOF'), `tentativa ${attempt}`)
+    }
+})

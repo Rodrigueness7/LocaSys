@@ -1,96 +1,50 @@
-const Equipment = require('../model/Equipment')
-const { exportPath } = require('../content/export/exportPath')
+const equipmentService = require('../service/equipmentService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const equipment = new Equipment(req.body, req)
-        await equipment.insert(equipment, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest((req) => equipmentService.findAll(req.user))
 
-const findAll = async (req, res) => {
-    try {
-        await Equipment.selectAll(res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => equipmentService.findById(req.params.idEquipment))
 
-const findId = async (req, res) => {
-    try {
-        await Equipment.selectId(req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => equipmentService.find(req.body))
 
-const find = async (req, res) => {
-    try {
-        await Equipment.select(req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await equipmentService.create(req.body, req.user)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const equipment = new Equipment(req.body, req)
-        await equipment.update(req, equipment, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await equipmentService.update(req.params.idEquipment, req.body, req.user)
+    return { successMessage: 'Updated successfully' }
+})
 
-const transfer = async (req, res) => {
-    try {
-        await Equipment.transfer(req, req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const transfer = handleRequest(async (req) => {
+    await equipmentService.transfer(req.params.idEquipment, req.body, req.user)
+    return { successMessage: 'Updated successfully' }
+})
 
-const returned = async (req, res) => {
-    try {
-        await Equipment.return(req, req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const returned = handleRequest(async (req) => {
+    await equipmentService.giveBack(req.params.idEquipment, req.body, req.user)
+    return { successMessage: 'Returned successfully' }
+})
 
-const reactive = async (req, res) => {
-    try {
-        await Equipment.reactive(req, req.body, res)        
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }   
-}
+const reactive = handleRequest(async (req) => {
+    await equipmentService.reactivate(req.params.idEquipment, req.body, req.user)
+    return { successMessage: 'Reactivated successfully' }
+})
 
-const remover = async (req, res) => {
-    try {
-        await Equipment.remover(req, req.body, res)
-    } catch (error) {
-        res.status(400).json({errorMessage: error.message})
-    }
-}
+const remover = handleRequest(async (req) => {
+    await equipmentService.remove(req.params.idEquipment, req.body, req.user)
+    return { successMessage: 'Deleted successfully' }
+})
 
-const exportXlsx = async (req, res) => {
-    try {
-        let address = await exportPath('equipment.xlsx')
-        await Equipment.exportlXlsx(address, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const exportXlsx = handleRequest(async () => {
+    await equipmentService.exportXlsx()
+    return { successMessage: 'File generated successfully' }
+})
 
-const exportPdf = async (req, res) => {
-    try {
-        let address = await exportPath('equipment.pdf')
-        await Equipment.export(address, req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const exportPdf = handleRequest(async (req) => {
+    await equipmentService.exportPdf(req.body)
+    return { successMessage: 'File generated successfully' }
+})
 
-module.exports = { add, findAll, find, findId, update, transfer, returned, reactive, exportXlsx, exportPdf, remover}
+module.exports = { add, findAll, find, findId, update, transfer, returned, reactive, exportXlsx, exportPdf, remover }

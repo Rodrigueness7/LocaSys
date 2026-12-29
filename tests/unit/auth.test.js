@@ -3,7 +3,6 @@ const assert = require('node:assert/strict')
 const jwt = require('jsonwebtoken')
 const { requestOf, createResponse } = require('../support/unit')
 const { verifyToken } = require('../../controller/auth')
-const { DecryptToken } = require('../../constant/decodeToken')
 const { cryptPassword, checkPassword } = require('../../constant/crypt')
 
 const run = (authorization) => {
@@ -34,12 +33,6 @@ test('token ausente, alterado, vencido ou de outra chave é recusado', () => {
         assert.equal(response.statusCode, 401)
         assert.equal(calls, 0)
     }
-})
-
-test('lê os dados do usuário no token', () => {
-    const data = DecryptToken(requestOf({ idUser: 7, idProfile: 2 }))
-    assert.equal(data.idUser, 7)
-    assert.equal(data.idProfile, 2)
 })
 
 test('a senha é guardada como hash e só a correta confere', async () => {

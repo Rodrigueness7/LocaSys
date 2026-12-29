@@ -2,7 +2,7 @@ const { test, mock, beforeEach, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 const { stubModel, savedItem, argumentsOf } = require('../support/unit')
 const TypeEquipment = require('../../model/TypeEquipment')
-const Equipment = require('../../constant/tbEquipment')
+const Equipment = require('../../model/Equipment')
 const logService = require('../../service/logService')
 const typeEquipmentService = require('../../service/typeEquipmentService')
 

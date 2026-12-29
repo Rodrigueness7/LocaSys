@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const { stubModel, savedItem, argumentsOf } = require('../support/unit')
 const Branch = require('../../model/Branch')
 const Sector = require('../../model/Sector')
-const Equipment = require('../../constant/tbEquipment')
+const Equipment = require('../../model/Equipment')
 const logService = require('../../service/logService')
 const branchService = require('../../service/branchService')
 

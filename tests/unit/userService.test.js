@@ -5,7 +5,7 @@ const { stubModel, savedItem, argumentsOf } = require('../support/unit')
 const { USER_PASSWORD } = require('../../constant/permissionIds')
 const { checkPassword } = require('../../constant/crypt')
 const User = require('../../model/User')
-const Equipment = require('../../constant/tbEquipment')
+const Equipment = require('../../model/Equipment')
 const logService = require('../../service/logService')
 const userService = require('../../service/userService')
 

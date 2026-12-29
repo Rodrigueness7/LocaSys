@@ -1,6 +1,6 @@
 const { Op } = require('sequelize')
 const Profile = require('../model/Profile')
-const User = require('../constant/tbUser')
+const User = require('../model/User')
 const logService = require('./logService')
 const { findOrFail } = require('./findOrFail')
 const { required } = require('./validation')

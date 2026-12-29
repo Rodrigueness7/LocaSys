@@ -1,7 +1,7 @@
 const { Op } = require('sequelize')
 const User = require('../model/User')
 const Profile = require('../model/Profile')
-const Equipment = require('../constant/tbEquipment')
+const Equipment = require('../model/Equipment')
 const logService = require('./logService')
 const { findOrFail } = require('./findOrFail')
 const { validatePassword } = require('./passwordRules')

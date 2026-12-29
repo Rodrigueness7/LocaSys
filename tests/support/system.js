@@ -4,18 +4,18 @@ const { cryptPassword } = require('../../constant/crypt')
 const PASSWORD = 'Senha@123'
 
 const tables = {
-    get branch() { return require('../../constant/tbBranch') },
-    get sector() { return require('../../constant/tbSector') },
-    get profile() { return require('../../constant/tbProfile') },
-    get permission() { return require('../../constant/tbPermission') },
-    get profilePermission() { return require('../../constant/tbProfile_permission') },
-    get user() { return require('../../constant/tbUser') },
-    get userSector() { return require('../../constant/tbUsers_sectors') },
-    get situation() { return require('../../constant/tbSituation') },
-    get supplier() { return require('../../constant/tbSupplier') },
-    get typeEquipment() { return require('../../constant/tbTypeEquipment') },
-    get equipment() { return require('../../constant/tbEquipment') },
-    get equipmentRental() { return require('../../constant/tbEquipmentRental') }
+    get branch() { return require('../../model/Branch') },
+    get sector() { return require('../../model/Sector') },
+    get profile() { return require('../../model/Profile') },
+    get permission() { return require('../../model/Permission') },
+    get profilePermission() { return require('../../model/Profile_permission') },
+    get user() { return require('../../model/User') },
+    get userSector() { return require('../../model/Users_sectors') },
+    get situation() { return require('../../model/Situation') },
+    get supplier() { return require('../../model/Supplier') },
+    get typeEquipment() { return require('../../model/TypeEquipment') },
+    get equipment() { return require('../../model/Equipment') },
+    get equipmentRental() { return require('../../model/EquipmentRental') }
 }
 
 const seed = async () => {

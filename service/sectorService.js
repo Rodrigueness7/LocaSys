@@ -1,25 +1,21 @@
 const { Op } = require('sequelize')
 const Sector = require('../model/Sector')
-const Branch = require('../constant/tbBranch')
-const Equipment = require('../constant/tbEquipment')
-const UserSector = require('../constant/tbUsers_sectors')
+const Branch = require('../model/Branch')
+const Equipment = require('../model/Equipment')
+const UserSector = require('../model/Users_sectors')
 const logService = require('./logService')
 const { findOrFail } = require('./findOrFail')
-const { required } = require('./validation')
+const { required, defined } = require('./validation')
 const { toDateOnly } = require('../constant/localTime')
 
 const withBranch = { model: Branch, attributes: ['idBranch', 'uniqueIdentifier', 'branch'] }
 
 const NOT_FOUND = 'Sector not found'
 
-const validate = ({ sector, idBranch }) => {
-    required(sector, 'Invalid sector')
-
-    if (idBranch == null) {
-        throw new Error('Invalid Branch id')
-    }
-    return { sector, idBranch }
-}
+const validate = (data) => ({
+    sector: required(data.sector, 'Invalid sector'),
+    idBranch: defined(data.idBranch, 'Invalid Branch id')
+})
 
 const findAll = () => Sector.findAll({
     attributes: ['idSector', 'sector', 'deletionDate'],

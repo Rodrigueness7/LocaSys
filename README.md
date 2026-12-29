@@ -150,6 +150,13 @@ Digite:
 - `S` para criar as tabelas
 - `Y` caso esteja usando teclado/layout em inglês
 
+## Organização da API
+
+- `routes`: endereço, login e permissão de cada rota.
+- `controller`: recebe a requisição, chama o service e responde.
+- `service`: regras de negócio e validações.
+- `model`: definição das tabelas e das relações entre elas.
+
 ## Testes
 
 Requer Node 20 ou maior.

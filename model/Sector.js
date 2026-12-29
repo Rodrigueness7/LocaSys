@@ -1,6 +1,6 @@
 const db = require('../database/db')
 const { Sequelize } = require('sequelize')
-const Branch = require('../constant/tbBranch')
+const Branch = require('./Branch')
 
 const Sector = db.define('Sectors', {
   idSector: {

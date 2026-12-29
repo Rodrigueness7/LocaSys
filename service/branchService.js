@@ -1,7 +1,7 @@
 const { Op } = require('sequelize')
 const Branch = require('../model/Branch')
 const Sector = require('../model/Sector')
-const Equipment = require('../constant/tbEquipment')
+const Equipment = require('../model/Equipment')
 const logService = require('./logService')
 const { findOrFail } = require('./findOrFail')
 const { required, optional } = require('./validation')

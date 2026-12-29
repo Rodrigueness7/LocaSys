@@ -9,6 +9,14 @@ const required = (value, message) => {
     return value
 }
 
+// Para campos em que zero ou texto vazio são valores aceitos
+const defined = (value, message) => {
+    if (value == null) {
+        throw new Error(message)
+    }
+    return value
+}
+
 const optional = (value) => isEmpty(value) ? null : value
 
 const optionalEmail = (value) => {
@@ -20,4 +28,4 @@ const optionalEmail = (value) => {
     return value
 }
 
-module.exports = { required, optional, optionalEmail }
+module.exports = { required, defined, optional, optionalEmail }
