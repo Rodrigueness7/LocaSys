@@ -133,9 +133,12 @@ const update = async (idEquipment, data, currentUser) => {
 }
 
 const PLACE = ['idBranch', 'idUser', 'idSector']
+const INACTIVE = 2
 
 // Quando muda de filial, usuário ou setor, a transferência e o histórico são gravados juntos: ou os dois, ou nenhum
-const transfer = async (idEquipment, { idBranch, idUser, idSector, idTypeEquipment, idSituation }, currentUser) => {
+const transfer = async (idEquipment, { idBranch, idTypeEquipment, idSituation, ...data }, currentUser) => {
+    // Equipamento inativo não fica no nome de ninguém
+    const { idUser, idSector } = idSituation === INACTIVE ? { idUser: null, idSector: null } : data
     const current = await findOrFail(Equipment, idEquipment, NOT_FOUND)
     const previous = PLACE.map(field => current[field])
 

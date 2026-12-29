@@ -111,6 +111,15 @@ test('transferir grava histórico só quando muda filial, usuário ou setor', as
     assert.deepEqual([saved.idEquipment, saved.idUser, saved.idSector, saved.idBranch, saved.value], [1, 6, 2, 1, 50])
 })
 
+test('inativar na transferência retira o usuário e o setor e grava no histórico', async () => {
+    Object.assign(current, { idBranch: 1, idUser: 5, idSector: 2, idTypeEquipment: 1 })
+    await equipmentService.transfer(1, { idBranch: 1, idUser: 5, idSector: 2, idTypeEquipment: 1, idSituation: 2 }, admin)
+
+    assert.deepEqual([current.idUser, current.idSector, current.idBranch, current.idSituation], [null, null, 1, 2])
+    const [saved] = argumentsOf(histories.create)
+    assert.deepEqual([saved.idUser, saved.idSector, saved.idBranch], [null, null, 1])
+})
+
 test('recusa alteração feita com a tela desatualizada', async () => {
     current.updatedAt = new Date('2026-01-02T10:00:00Z')
     const updatedAt = '2026-01-02T09:00:00.000Z'
