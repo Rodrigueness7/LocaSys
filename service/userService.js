@@ -103,7 +103,13 @@ const update = async (idUser, data, currentUser) => {
     return { hasEquipment }
 }
 
+// Equipamentos devolvidos ou excluídos não impedem
 const inactivate = async (idUser, deletionDate, currentUser) => {
+    const inUse = await Equipment.count({ where: { idUser, returnDate: null, deletedAt: null } })
+    if (inUse > 0) {
+        throw new Error(`Não é possível inativar: o usuário tem ${inUse} equipamento(s). Transfira ou devolva antes`)
+    }
+
     const current = await findOrFail(User, idUser, NOT_FOUND)
     await current.update({ deletionDate: toDateOnly(deletionDate) })
     await logService.register({ action: 'Deletado', description: `Deletado usuário ${current.username}`, idUser: currentUser.idUser })

@@ -99,6 +99,11 @@ test('inativa e recusa usuário inexistente', async () => {
     await userService.inactivate(1, '29/12/2026', admin)
     assert.equal(current.deletionDate, '2026-12-29')
 
+    stubModel(Equipment, { count: 2 })
+    await assert.rejects(userService.inactivate(1, '29/12/2026', admin), /o usuário tem 2 equipamento/)
+    assert.equal(current.update.mock.callCount(), 1)
+    stubModel(Equipment)
+
     stubModel(User)
     await assert.rejects(userService.inactivate(9, '29/12/2026', admin), /User not found/)
     await assert.rejects(userService.update(9, data, admin), /User not found/)

@@ -1,5 +1,7 @@
 const { Op } = require('sequelize')
+const db = require('../database/db')
 const Equipment = require('../model/Equipment')
+const EquipmentHistory = require('../model/EquipmentHistory')
 const Branch = require('../model/Branch')
 const Sector = require('../model/Sector')
 const Situation = require('../model/Situation')
@@ -26,7 +28,7 @@ const withNames = [
     { model: TypeEquipment, attributes: ['idTypeEquipment', 'typeEquipment'] }
 ]
 const complete = {
-    attributes: ['idEquipment', 'codProd', 'equipment', 'value', 'entryDate', 'dtSituation', 'returnDate', 'deletedAt'],
+    attributes: ['idEquipment', 'codProd', 'equipment', 'value', 'entryDate', 'dtSituation', 'returnDate', 'deletedAt', 'updatedAt'],
     include: [...withNames, { model: Situation, attributes: ['idSituation', 'situation'] }]
 }
 
@@ -69,8 +71,16 @@ const findRepeated = async (codProd, ignoredId = 0) => codProd === null
     ? null
     : Equipment.findOne({ where: { codProd, idEquipment: { [Op.ne]: ignoredId } } })
 
-const change = async (idEquipment, values, action, idUser) => {
+// A tela envia o updatedAt que recebeu. Se outra pessoa mudou o equipamento depois, os dados da tela estão velhos
+const checkNotChanged = (current, updatedAt) => {
+    if (updatedAt && new Date(updatedAt).getTime() !== new Date(current.updatedAt).getTime()) {
+        throw new Error('Este equipamento foi alterado depois que você abriu a tela. Recarregue a página e tente de novo')
+    }
+}
+
+const change = async (idEquipment, values, action, idUser, updatedAt) => {
     const current = await findOrFail(Equipment, idEquipment, NOT_FOUND)
+    checkNotChanged(current, updatedAt)
     await current.update(values)
     await logService.register({ action, description: `${action} Código ${current.codProd}`, idUser })
 }
@@ -119,27 +129,45 @@ const update = async (idEquipment, data, currentUser) => {
         throw new Error(`Exist already equipment registered: (${values.codProd}) `)
     }
 
-    await change(idEquipment, canUseValue(currentUser) ? { ...values, value } : values, 'Atualizado', currentUser.idUser)
+    await change(idEquipment, canUseValue(currentUser) ? { ...values, value } : values, 'Atualizado', currentUser.idUser, data.updatedAt)
 }
 
-const transfer = (idEquipment, { idBranch, idUser, idSector, idTypeEquipment, idSituation }, currentUser) =>
-    change(idEquipment, { idBranch, idUser, idSector, idTypeEquipment, idSituation }, 'Transferido', currentUser.idUser)
+const PLACE = ['idBranch', 'idUser', 'idSector']
 
-const giveBack = (idEquipment, { returnDate, idSituation }, currentUser) => change(idEquipment, {
+// Quando muda de filial, usuário ou setor, a transferência e o histórico são gravados juntos: ou os dois, ou nenhum
+const transfer = async (idEquipment, { idBranch, idUser, idSector, idTypeEquipment, idSituation }, currentUser) => {
+    const current = await findOrFail(Equipment, idEquipment, NOT_FOUND)
+    const previous = PLACE.map(field => current[field])
+
+    await db.transaction(async (transaction) => {
+        await current.update({ idBranch, idUser, idSector, idTypeEquipment, idSituation }, { transaction })
+
+        if (PLACE.some((field, index) => current[field] !== previous[index])) {
+            const { value, entryDate, returnDate } = current
+            await EquipmentHistory.create({ idEquipment, reason: null, idBranch, idUser, idSector, value, entryDate, returnDate }, { transaction })
+        }
+    })
+    await logService.register({ action: 'Transferido', description: `Transferido Código ${current.codProd}`, idUser: currentUser.idUser })
+}
+
+const giveBack = (idEquipment, { returnDate, idSituation, updatedAt }, currentUser) => change(idEquipment, {
     returnDate: returnDate == null ? null : toDateOnly(returnDate),
     idSituation,
     dtSituation: now()
-}, 'Devolvido', currentUser.idUser)
+}, 'Devolvido', currentUser.idUser, updatedAt)
 
-const reactivate = (idEquipment, { entryDate, idSituation }, currentUser) => change(idEquipment, {
+// Volta sem usuário e sem setor, para não ficar no nome de quem o devolveu
+const reactivate = (idEquipment, { entryDate, idSituation, updatedAt }, currentUser) => change(idEquipment, {
+    idUser: null,
+    idSector: null,
     returnDate: null,
     entryDate: toDateOnly(entryDate),
     idSituation,
     dtSituation: now()
-}, 'Reativado', currentUser.idUser)
+}, 'Reativado', currentUser.idUser, updatedAt)
 
-const remove = (idEquipment, { deletedAt }, currentUser) =>
-    change(idEquipment, { deletedAt }, 'Deletado', currentUser.idUser)
+const remove = (idEquipment, { deletedAt, updatedAt }, currentUser) =>
+    change(idEquipment, { deletedAt }, 'Deletado', currentUser.idUser, updatedAt)
 
 const exportXlsx = async () => {
     const equipments = await Equipment.findAll({

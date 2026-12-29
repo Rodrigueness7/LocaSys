@@ -1,8 +1,9 @@
 const { test, mock, beforeEach, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
-const { stubModel, savedItem, argumentsOf } = require('../support/unit')
+const { stubModel, savedItem, argumentsOf, stubTransaction } = require('../support/unit')
 const { EQUIPMENT_VALUE } = require('../../constant/permissionIds')
 const Equipment = require('../../model/Equipment')
+const EquipmentHistory = require('../../model/EquipmentHistory')
 const logService = require('../../service/logService')
 const equipmentService = require('../../service/equipmentService')
 
@@ -12,11 +13,13 @@ const data = {
     codProd: 100, equipment: 'Dell', idTypeEquipment: 1, value: 10.5, idBranch: 1,
     idUser: 2, idSector: 2, idSupplier: 1, entryDate: '2026-01-31', idSituation: 1
 }
-let current, equipments, log
+let current, equipments, histories, log
 
 beforeEach(() => {
     current = savedItem({ idEquipment: 1, codProd: 100, value: 50 })
     equipments = stubModel(Equipment, { found: current })
+    histories = stubModel(EquipmentHistory)
+    stubTransaction()
     log = mock.method(logService, 'register', async () => {})
 })
 afterEach(() => mock.restoreAll())
@@ -82,7 +85,7 @@ test('quem não tem a permissão de valor não vê, não informa e não apaga o 
 
 test('transferir muda só o local, o usuário, o tipo e a situação', async () => {
     await equipmentService.transfer(1, { idBranch: 2, idUser: 3, idSector: 4, idTypeEquipment: 5, idSituation: 1, value: 999 }, admin)
-    assert.deepEqual(argumentsOf(current.update), [{ idBranch: 2, idUser: 3, idSector: 4, idTypeEquipment: 5, idSituation: 1 }])
+    assert.deepEqual(argumentsOf(current.update)[0], { idBranch: 2, idUser: 3, idSector: 4, idTypeEquipment: 5, idSituation: 1 })
     assert.equal(argumentsOf(log)[0].description, 'Transferido Código 100')
 })
 
@@ -90,8 +93,38 @@ test('devolver grava a data e reativar a remove', async () => {
     await equipmentService.giveBack(1, { returnDate: '28/02/2026', idSituation: 5 }, admin)
     assert.deepEqual([current.returnDate, current.idSituation], ['2026-02-28', 5])
 
+    Object.assign(current, { idUser: 5, idSector: 2 })
     await equipmentService.reactivate(1, { entryDate: '2026-03-01', idSituation: 4 }, admin)
     assert.deepEqual([current.returnDate, current.entryDate, current.idSituation], [null, '2026-03-01', 4])
+    assert.deepEqual([current.idUser, current.idSector], [null, null])
+})
+
+test('transferir grava histórico só quando muda filial, usuário ou setor', async () => {
+    Object.assign(current, { idBranch: 1, idUser: 5, idSector: 2, idTypeEquipment: 1 })
+    const place = { idBranch: 1, idUser: 5, idSector: 2, idSituation: 1 }
+
+    await equipmentService.transfer(1, { ...place, idTypeEquipment: 9 }, admin)
+    assert.equal(histories.create.mock.callCount(), 0)
+
+    await equipmentService.transfer(1, { ...place, idTypeEquipment: 9, idUser: 6 }, admin)
+    const [saved] = argumentsOf(histories.create)
+    assert.deepEqual([saved.idEquipment, saved.idUser, saved.idSector, saved.idBranch, saved.value], [1, 6, 2, 1, 50])
+})
+
+test('recusa alteração feita com a tela desatualizada', async () => {
+    current.updatedAt = new Date('2026-01-02T10:00:00Z')
+    const updatedAt = '2026-01-02T09:00:00.000Z'
+    const operations = [
+        equipmentService.update(1, { ...data, updatedAt }, admin),
+        equipmentService.giveBack(1, { updatedAt }, admin),
+        equipmentService.reactivate(1, { entryDate: '2026-01-01', updatedAt }, admin),
+        equipmentService.remove(1, { updatedAt }, admin)
+    ]
+    for (const operation of operations) await assert.rejects(operation, /foi alterado depois que você abriu a tela/)
+    assert.equal(current.update.mock.callCount(), 0)
+
+    await equipmentService.update(1, { ...data, updatedAt: '2026-01-02T10:00:00.000Z' }, admin)
+    assert.equal(current.equipment, 'Dell')
 })
 
 test('equipamento inexistente devolve um erro claro em todas as operações', async () => {

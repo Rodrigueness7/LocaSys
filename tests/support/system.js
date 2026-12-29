@@ -15,6 +15,7 @@ const tables = {
     get supplier() { return require('../../model/Supplier') },
     get typeEquipment() { return require('../../model/TypeEquipment') },
     get equipment() { return require('../../model/Equipment') },
+    get equipmentHistory() { return require('../../model/EquipmentHistory') },
     get equipmentRental() { return require('../../model/EquipmentRental') }
 }
 

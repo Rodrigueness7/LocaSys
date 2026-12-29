@@ -47,4 +47,7 @@ const savedItem = (values) => ({
 
 const argumentsOf = (mocked, call = 0) => mocked.mock.calls[call]?.arguments
 
-module.exports = { requestOf, createResponse, stubModel, savedItem, argumentsOf }
+// Executa o que está dentro da transação sem abrir uma no banco
+const stubTransaction = () => mock.method(require('../../database/db'), 'transaction', async (work) => work({}))
+
+module.exports = { requestOf, createResponse, stubModel, savedItem, argumentsOf, stubTransaction }

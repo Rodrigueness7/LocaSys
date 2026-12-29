@@ -18,6 +18,7 @@ const send = (method, route, body) => system.request(method, route, { token: adm
 const find = (idEquipment = 1) => system.tables.equipment.findByPk(idEquipment, { raw: true })
 
 beforeEach(async () => {
+    await system.tables.equipmentHistory.destroy({ where: {} })
     await system.tables.equipment.destroy({ where: {} })
     await system.tables.equipment.create({ idEquipment: 1, ...data() })
 })
@@ -50,6 +51,46 @@ test('transfere para outra filial, setor e usuário', async () => {
     assert.deepEqual({ idBranch, idUser, idSector, idTypeEquipment }, { idBranch: 2, idUser: 1, idSector: 3, idTypeEquipment: 2 })
 })
 
+test('a transferência grava quem passou a usar o equipamento no histórico', async () => {
+    await send('PUT', '/transferEquipment/1', { idBranch: 1, idUser: 2, idSector: 2, idTypeEquipment: 2, idSituation: 1 })
+    assert.equal(await system.tables.equipmentHistory.count(), 0)
+
+    await send('PUT', '/transferEquipment/1', { idBranch: 2, idUser: 1, idSector: 3, idTypeEquipment: 2, idSituation: 1 })
+    const [history, ...others] = await system.tables.equipmentHistory.findAll({ raw: true })
+    assert.equal(others.length, 0)
+    assert.deepEqual([history.idUser, history.idSector, history.idBranch, history.value], [1, 3, 2, 1234.56])
+})
+
+test('se a transferência falhar, nem o equipamento nem o histórico mudam', async () => {
+    assert.equal((await send('PUT', '/transferEquipment/1', { idBranch: 1, idUser: 9999, idSector: 2, idTypeEquipment: 1, idSituation: 1 })).status, 400)
+    assert.equal((await find()).idUser, 2)
+    assert.equal(await system.tables.equipmentHistory.count(), 0)
+})
+
+test('tela desatualizada não devolve o equipamento ao usuário antigo', async () => {
+    // O banco guarda a hora em segundos, então o registro precisa ser mais antigo que a transferência
+    await system.tables.equipment.sequelize.query("UPDATE Equipments SET updatedAt = '2026-01-01 10:00:00' WHERE idEquipment = 1")
+    const { body: screen } = await send('GET', '/findEquipmentId/1')
+    await send('PUT', '/transferEquipment/1', { idBranch: 1, idUser: 1, idSector: 1, idTypeEquipment: 1, idSituation: 1 })
+
+    const { status, body } = await send('PUT', '/updateEquipment/1', data({ equipment: 'HP', updatedAt: screen.updatedAt }))
+    assert.equal(status, 400)
+    assert.match(body.errorMessage, /foi alterado/)
+    assert.equal((await find()).idUser, 1)
+
+    const { body: reloaded } = await send('GET', '/findEquipmentId/1')
+    assert.equal((await send('PUT', '/updateEquipment/1', data({ equipment: 'HP', idUser: 1, idSector: 1, updatedAt: reloaded.updatedAt }))).status, 200)
+})
+
+test('não inativa usuário com equipamento em uso, mas aceita depois da devolução', async () => {
+    const inactivate = () => send('PUT', '/inactivateUser/2', { deletionDate: '29/12/2026' })
+    assert.match((await inactivate()).body.errorMessage, /o usuário tem 1 equipamento/)
+
+    await send('PUT', '/returnEquipment/1', { returnDate: '2026-02-28', idSituation: 5 })
+    assert.equal((await inactivate()).status, 200)
+    await system.tables.user.update({ deletionDate: null }, { where: { idUser: 2 } })
+})
+
 test('equipamento ou usuário inexistente devolve erro sem derrubar o servidor', async () => {
     const answers = [
         await send('PUT', '/transferEquipment/9999', { idBranch: 1 }),
@@ -73,6 +114,7 @@ test('devolve e reativa o equipamento', async () => {
     saved = await find()
     assert.equal(saved.idSituation, 4)
     assert.equal(saved.returnDate, null)
+    assert.deepEqual([saved.idUser, saved.idSector], [null, null])
 })
 
 test('valor não aparece na lista, na busca nem por id para quem não tem a permissão', async () => {
