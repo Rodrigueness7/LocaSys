@@ -26,7 +26,7 @@ const tbUsers_Sectors = db.define('user_sectors', {
     allowNull: false,
     type: Sequelize.DATE
   }
-})
+}, { tableName: 'users_sectors' })
 
 tbUsers_Sectors.belongsTo(tbUser, { foreignKey: 'idUser' })
 tbUsers_Sectors.belongsTo(tbSector, { foreignKey: 'idSector' })

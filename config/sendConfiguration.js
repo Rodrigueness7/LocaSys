@@ -4,6 +4,7 @@ const tbProfile = require('../constant/tbProfile')
 const tbPermission = require('../constant/tbPermission')
 const tbProfile_permission = require('../constant/tbProfile_permission')
 const tbUser = require('../constant/tbUser')
+const tbUsers_sectors = require('../constant/tbUsers_sectors')
 const tbSituation = require('../constant/tbSituation')
 const branch = require('../config/branch.json')
 const sector = require('../config/sector.json')
@@ -47,13 +48,14 @@ async function sendConfiguration() {
       })
 
       
-      await tbProfile_permission.bulkCreate(profile_permission(), {
-        ignoreDuplicates: true
-      })
+      if ((await tbProfile_permission.count()) === 0) {
+        await tbProfile_permission.bulkCreate(profile_permission())
+      }
 
       if ((await tbUser.count()) === 0) {
         user.password = await cryptPassword(user.password)
-        await tbUser.create(user)
+        const newUser = await tbUser.create(user)
+        await tbUsers_sectors.create({ idUser: newUser.idUser, idSector: user.idSector })
       }
 
       if ((await tbSituation.count()) === 0) {

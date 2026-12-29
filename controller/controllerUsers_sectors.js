@@ -1,5 +1,5 @@
-const Users_sectors = require('../model/users_sectors');
-const users_sectors = require('../model/users_sectors');
+const Users_sectors = require('../model/Users_sectors');
+const users_sectors = require('../model/Users_sectors');
 
 const add = async (req, res) => {
     try {

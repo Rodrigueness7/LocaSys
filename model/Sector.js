@@ -1,6 +1,6 @@
 const tbBranch = require('../constant/tbBranch')
 const tbSector = require('../constant/tbSector')
-const tbUser = require('../constant/tbUser')
+const tbUsers_sectors = require('../constant/tbUsers_sectors')
 const tbEquipment = require('../constant/tbEquipment')
 const AddLog = require('../constant/addLog')
 const { Op } = require('sequelize')
@@ -115,7 +115,7 @@ class Sector {
 
     static async inactivate(req, data, res) {
         const dataSector = await tbSector.findByPk(req.params.idSector)
-        const countSectorInUser = await tbUser.count({ where: { idSector: req.params.idSector } })
+        const countSectorInUser = await tbUsers_sectors.count({ where: { idSector: req.params.idSector } })
         const countSectorInEquipment = await tbEquipment.count({ where: { idSector: req.params.idSector } })
 
 
