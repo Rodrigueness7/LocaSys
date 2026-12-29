@@ -61,6 +61,12 @@ test('a transferência grava quem passou a usar o equipamento no histórico', as
     assert.deepEqual([history.idUser, history.idSector, history.idBranch, history.value], [1, 3, 2, 1234.56])
 })
 
+test('o histórico informa quando cada alteração foi feita, para os relatórios por mês', async () => {
+    await send('PUT', '/transferEquipment/1', { idBranch: 2, idUser: 1, idSector: 3, idTypeEquipment: 2, idSituation: 1 })
+    const { body: [history] } = await send('GET', '/findAllEquipmentHistory')
+    assert.ok(Math.abs(new Date(history.createdAt) - Date.now()) < 60000)
+})
+
 test('se a transferência falhar, nem o equipamento nem o histórico mudam', async () => {
     assert.equal((await send('PUT', '/transferEquipment/1', { idBranch: 1, idUser: 9999, idSector: 2, idTypeEquipment: 1, idSituation: 1 })).status, 400)
     assert.equal((await find()).idUser, 2)

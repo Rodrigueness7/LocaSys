@@ -18,7 +18,7 @@ const withPlace = [
     { model: Branch, attributes: ['idBranch', 'branch', 'headquarter'] }
 ]
 const complete = {
-    attributes: [...attributes, 'value'],
+    attributes: [...attributes, 'value', 'createdAt'],
     include: [{ model: Equipment, attributes: ['idEquipment', 'codProd', 'equipment'] }, ...withPlace]
 }
 
