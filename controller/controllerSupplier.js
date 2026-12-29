@@ -1,45 +1,26 @@
-const Supplier = require('../model/Supplier')
+const supplierService = require('../service/supplierService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const supplier = new Supplier(req.body)
-        await supplier.insert(supplier, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => supplierService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Supplier.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => supplierService.findById(req.params.id))
 
-const find = async (req, res) => {
-    try {
-        await Supplier.select(req.params.id, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await supplierService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successufully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const supplier = new Supplier(req.body)
-        await supplier.update(supplier, req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    const { inUse } = await supplierService.update(req.params.id, req.body, req.user.idUser)
 
-const inactivate = async (req, res) => {
-    try {
-        await Supplier.inactivate(req, req.body.deletionDate, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+    return inUse
+        ? { successMessageObs: 'Successful update - the CNPJ was not changed because equipment was already registered for this supplier .' }
+        : { successMessage: 'Update success' }
+})
+
+const inactivate = handleRequest(async (req) => {
+    await supplierService.inactivate(req.params.idSupplier, req.body.deletionDate, req.user.idUser)
+    return { successMessage: 'Successfully inactivated' }
+})
 
 module.exports = { add, findAll, find, update, inactivate }
