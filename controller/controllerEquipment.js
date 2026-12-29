@@ -1,4 +1,5 @@
 const Equipment = require('../model/Equipment')
+const { exportPath } = require('../content/export/exportPath')
 
 const add = async (req, res) => {
     try {
@@ -44,7 +45,7 @@ const update = async (req, res) => {
 
 const transfer = async (req, res) => {
     try {
-        Equipment.transfer(req, req.body, res)
+        await Equipment.transfer(req, req.body, res)
     } catch (error) {
         res.status(400).json({ errorMessage: error.message })
     }
@@ -76,7 +77,7 @@ const remover = async (req, res) => {
 
 const exportXlsx = async (req, res) => {
     try {
-        let address = req.body.address + '\\equipment.xlsx'
+        let address = await exportPath('equipment.xlsx')
         await Equipment.exportlXlsx(address, res)
     } catch (error) {
         res.status(400).json({ errorMessage: error.message })
@@ -85,7 +86,7 @@ const exportXlsx = async (req, res) => {
 
 const exportPdf = async (req, res) => {
     try {
-        let address = req.body.address + '\\equipment.pdf'
+        let address = await exportPath('equipment.pdf')
         await Equipment.export(address, req.body, res)
     } catch (error) {
         res.status(400).json({ errorMessage: error.message })

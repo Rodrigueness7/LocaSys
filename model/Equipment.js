@@ -292,6 +292,10 @@ class Equipment {
     
     static async transfer(req, data, res) {
         const transferEquipment = await tbEquipment.findByPk(req.params.idEquipment)
+
+        if (!transferEquipment) {
+            throw new Error('Equipment not found')
+        }
        
         transferEquipment.idBranch = data.idBranch,
         transferEquipment.idUser = data.idUser,

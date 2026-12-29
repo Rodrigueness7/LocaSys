@@ -9,7 +9,7 @@ function profile_permission() {
 
         idPermission = contador
 
-        let array = [1,6,10,19,23,27,44]
+        let array = [1,6,10,19,23,27,44,48,52]
 
         if (contador >= 56) {
             contador = 0
