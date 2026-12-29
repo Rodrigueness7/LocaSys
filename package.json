@@ -6,7 +6,9 @@
     "migrate": "sequelize-cli db:migrate",
     "start": "npm run migrate && node index.js",
     "dev": "npm run migrate && node index.js",
-    "test": "node --test --test-concurrency=1"
+    "test": "node --test --test-concurrency=1",
+    "test:unit": "cd tests/unit && node --test",
+    "test:integration": "cd tests/integration && node --test --test-concurrency=1"
   },
   "keywords": [],
   "author": "",

@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const { recreateDatabase, sequelizeCli, removeWorkDirectory } = require('./support/environment')
+const { recreateDatabase, sequelizeCli, removeWorkDirectory } = require('../support/environment')
 
 let db
 const query = (sql) => db.query(sql, { type: db.QueryTypes.SELECT })
@@ -14,7 +14,7 @@ before(async () => {
     await recreateDatabase()
     // Banco como era antes de existir mais de um setor por usuário
     sequelizeCli('db:migrate', '--to', '20260203183342-change-column-idUser-in-equipmentHistory.js')
-    db = require('../database/db')
+    db = require('../../database/db')
 
     await db.query(`INSERT INTO Branches (idBranch, branch, uniqueIdentifier, createdAt, updatedAt) VALUES (1, 'Matriz', 1, NOW(), NOW())`)
     await db.query(`INSERT INTO Sectors (idSector, sector, idBranch, createdAt, updatedAt) VALUES (1, 'TI', 1, NOW(), NOW()), (2, 'RH', 1, NOW(), NOW())`)

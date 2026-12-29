@@ -1,7 +1,7 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 const xlsx = require('xlsx')
-const { start } = require('./support/system')
+const { start } = require('../support/system')
 
 let system, admin
 before(async () => {

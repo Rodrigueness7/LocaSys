@@ -1,6 +1,6 @@
 const { test, before, after, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
-const { start } = require('./support/system')
+const { start } = require('../support/system')
 
 let system, admin, common
 before(async () => {

@@ -152,16 +152,21 @@ Digite:
 
 ## Testes
 
-Os testes usam um banco separado, com o nome de `db_name` seguido de `_test`. Ele é apagado e criado de novo a cada execução. O banco do sistema não é alterado.
+Requer Node 20 ou maior.
+
+```bash
+npm run test:unit         # rápidos, sem banco de dados
+npm run test:integration  # sobem a API e usam um banco de teste
+npm test                  # todos
+```
+
+- **Unitários** (`tests/unit`): testam cada função isolada, como validações e permissões.
+- **Integração** (`tests/integration`): testam as rotas da API com o banco.
+
+Os testes de integração usam um banco separado, com o nome de `db_name` seguido de `_test`. Ele é apagado e criado de novo a cada execução. O banco do sistema não é alterado.
 
 O usuário do banco precisa de permissão para criar esse banco de teste:
 
 ```sql
 GRANT ALL PRIVILEGES ON seu_database_test.* TO 'seu_username'@'localhost';
-```
-
-Requer Node 20 ou maior. Para executar:
-
-```bash
-npm test
 ```

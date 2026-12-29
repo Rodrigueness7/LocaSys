@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const { start, PASSWORD } = require('./support/system')
+const { start, PASSWORD } = require('../support/system')
 
 let system
 before(async () => { system = await start() })
