@@ -7,14 +7,16 @@ const { DecryptToken } = require('../../constant/decodeToken')
 const { cryptPassword, checkPassword } = require('../../constant/crypt')
 
 const run = (authorization) => {
+    const request = { headers: { authorization } }
     const response = createResponse()
     const next = mock.fn()
-    verifyToken({ headers: { authorization } }, response, next)
-    return { response, calls: next.mock.callCount() }
+    verifyToken(request, response, next)
+    return { request, response, calls: next.mock.callCount() }
 }
 
-test('token válido segue para a próxima etapa', () => {
-    const { response, calls } = run(requestOf().headers.authorization)
+test('token válido identifica o usuário e segue para a próxima etapa', () => {
+    const { request, response, calls } = run(requestOf({ idUser: 7 }).headers.authorization)
+    assert.equal(request.user.idUser, 7)
     assert.equal(calls, 1)
     assert.equal(response.statusCode, undefined)
 })

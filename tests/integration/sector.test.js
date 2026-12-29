@@ -95,7 +95,7 @@ test('setor inexistente devolve erro ao atualizar e inativar', async () => {
 })
 
 test('sem token ou sem permissão não altera setores', async () => {
-    assert.ok([401, 403].includes((await system.request('POST', '/addSector', { body: { idBranch: 1, sector: 'X' } })).status))
+    assert.equal((await system.request('POST', '/addSector', { body: { idBranch: 1, sector: 'X' } })).status, 401)
     assert.equal((await send('PUT', '/updateSector/10', { sector: 'X', idBranch: 1 }, common)).status, 403)
     assert.equal((await find(10)).sector, 'Livre')
 })

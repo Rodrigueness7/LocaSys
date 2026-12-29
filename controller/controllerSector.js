@@ -1,45 +1,23 @@
-const Sector = require('../model/Sector')
+const sectorService = require('../service/sectorService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const sector = new Sector(req.body)
-        await sector.insert(sector, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => sectorService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Sector.findAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => sectorService.findById(req.params.id))
 
-const findId = async (req, res) => {
-    try {
-        await Sector.find(req.params.id, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await sectorService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const sector = new Sector(req.body)
-        await sector.update(req, req.body.uniqueIdentifier, sector, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await sectorService.update(req.params.id, req.body, req.user.idUser)
+    return { successMessage: 'Update successfully' }
+})
 
-const inactivate = async (req, res) => {
-    try {
-        await Sector.inactivate(req, req.body.deletionDate, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const inactivate = handleRequest(async (req) => {
+    await sectorService.inactivate(req.params.idSector, req.body.deletionDate, req.user.idUser)
+    return { successMessage: 'Successfully inactivated' }
+})
 
 module.exports = { add, findAll, findId, update, inactivate }
