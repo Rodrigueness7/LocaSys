@@ -75,28 +75,31 @@ const change = async (idEquipment, values, action, idUser) => {
     await logService.register({ action, description: `${action} Código ${current.codProd}`, idUser })
 }
 
-const findAll = async (currentUser) => {
-    const equipments = await Equipment.findAll(complete)
+const hideValue = (item, currentUser) => {
+    if (canUseValue(currentUser)) return item
 
-    return canUseValue(currentUser)
-        ? equipments
-        : equipments.map(item => {
-            const { value, ...visible } = item.get()
-            return visible
-        })
+    const { value, ...visible } = item.get()
+    return visible
 }
 
-const findById = (idEquipment) => findOrFail(Equipment, idEquipment, NOT_FOUND, complete)
+const findAll = async (currentUser) =>
+    (await Equipment.findAll(complete)).map(item => hideValue(item, currentUser))
+
+const findById = async (idEquipment, currentUser) =>
+    hideValue(await findOrFail(Equipment, idEquipment, NOT_FOUND, complete), currentUser)
 
 const matching = (filters) => Object.fromEntries(
     ['codProd', 'equipment', 'idTypeEquipment', 'idUser', 'idBranch'].map(field => [field, { [Op.like]: filters[field] || '%' }])
 )
 
-const find = (filters) => Equipment.findAll({
-    where: { returnDate: null, ...matching(filters) },
-    attributes: [...attributes, 'deletedAt'],
-    include: withNames
-})
+const find = async (filters, currentUser) => {
+    const equipments = await Equipment.findAll({
+        where: { returnDate: null, ...matching(filters) },
+        attributes: [...attributes, 'deletedAt'],
+        include: withNames
+    })
+    return equipments.map(item => hideValue(item, currentUser))
+}
 
 const create = async (data, currentUser) => {
     const values = validate(data, currentUser)

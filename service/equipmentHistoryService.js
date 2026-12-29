@@ -8,6 +8,7 @@ const { findOrFail } = require('./findOrFail')
 const { defined, optional } = require('./validation')
 const { conditionDate } = require('../constant/conditionDate')
 const { toDate } = require('../constant/localTime')
+const { EQUIPMENT_VALUE } = require('../constant/permissionIds')
 
 const NOT_FOUND = 'Equipment history not found'
 const attributes = ['idEquipmentHistory', 'reason', 'entryDate', 'returnDate']
@@ -50,8 +51,16 @@ const find = (filters) => EquipmentHistory.findAll({
     ]
 })
 
-const create = async (data) => {
-    await EquipmentHistory.create(validate(data))
+// Quem não tem a permissão de valor não o recebe na tela, então ele vem do próprio equipamento
+const withCurrentValue = async (data, currentUser) => {
+    if (currentUser.permission.includes(EQUIPMENT_VALUE) || data.idEquipment == null) return data
+
+    const { value } = await findOrFail(Equipment, data.idEquipment, 'Equipment not found')
+    return { ...data, value }
+}
+
+const create = async (data, currentUser) => {
+    await EquipmentHistory.create(validate(await withCurrentValue(data, currentUser)))
 }
 
 const update = async (idEquipmentHistory, data) => {

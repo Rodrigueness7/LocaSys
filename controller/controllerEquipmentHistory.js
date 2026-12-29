@@ -8,7 +8,7 @@ const findId = handleRequest((req) => equipmentHistoryService.findById(req.param
 const find = handleRequest((req) => equipmentHistoryService.find(req.body))
 
 const add = handleRequest(async (req) => {
-    await equipmentHistoryService.create(req.body)
+    await equipmentHistoryService.create(req.body, req.user)
     return { successMessage: 'Add successfully' }
 }, 201)
 

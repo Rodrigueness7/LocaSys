@@ -75,10 +75,16 @@ test('devolve e reativa o equipamento', async () => {
     assert.equal(saved.returnDate, null)
 })
 
-test('valor não aparece na lista para quem não tem a permissão', async () => {
-    const { body } = await system.request('GET', '/findAllEquipment', { token: common })
-    assert.equal(body.length, 1)
-    assert.ok(!('value' in body[0]))
+test('valor não aparece na lista, na busca nem por id para quem não tem a permissão', async () => {
+    const read = async (route, token) => [(await system.request('GET', route, { token })).body].flat()
+
+    for (const route of ['/findAllEquipment', '/findEquipment', '/findEquipmentId/1']) {
+        const [item, ...others] = await read(route, common)
+        assert.equal(item.idEquipment, 1, route)
+        assert.equal(others.length, 0)
+        assert.ok(!('value' in item), route)
+        assert.equal((await read(route, admin))[0].value, 1234.56, route)
+    }
 })
 
 test('edita equipamento sem código, mesmo quando existem outros sem código', async () => {

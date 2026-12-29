@@ -71,9 +71,13 @@ test('quem não tem a permissão de valor não vê, não informa e não apaga o 
     assert.equal(current.value, 50)
 
     const item = { idEquipment: 1, value: 50 }
-    stubModel(Equipment, { list: [{ ...item, get: () => item }] })
+    const saved = { ...item, get: () => item }
+    stubModel(Equipment, { found: saved, list: [saved] })
     assert.deepEqual(await equipmentService.findAll(withoutValue), [{ idEquipment: 1 }])
+    assert.deepEqual(await equipmentService.find({}, withoutValue), [{ idEquipment: 1 }])
+    assert.deepEqual(await equipmentService.findById(1, withoutValue), { idEquipment: 1 })
     assert.equal((await equipmentService.findAll(admin))[0].value, 50)
+    assert.equal((await equipmentService.findById(1, admin)).value, 50)
 })
 
 test('transferir muda só o local, o usuário, o tipo e a situação', async () => {
@@ -98,7 +102,7 @@ test('equipamento inexistente devolve um erro claro em todas as operações', as
         equipmentService.giveBack(9, {}, admin),
         equipmentService.reactivate(9, { entryDate: '2026-01-01' }, admin),
         equipmentService.remove(9, {}, admin),
-        equipmentService.findById(9)
+        equipmentService.findById(9, admin)
     ]
     for (const operation of operations) await assert.rejects(operation, /Equipment not found/)
 })

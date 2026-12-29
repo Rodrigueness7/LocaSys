@@ -3,9 +3,9 @@ const { handleRequest } = require('./handleRequest')
 
 const findAll = handleRequest((req) => equipmentService.findAll(req.user))
 
-const findId = handleRequest((req) => equipmentService.findById(req.params.idEquipment))
+const findId = handleRequest((req) => equipmentService.findById(req.params.idEquipment, req.user))
 
-const find = handleRequest((req) => equipmentService.find(req.body))
+const find = handleRequest((req) => equipmentService.find(req.body, req.user))
 
 const add = handleRequest(async (req) => {
     await equipmentService.create(req.body, req.user)

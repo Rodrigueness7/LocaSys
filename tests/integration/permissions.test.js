@@ -63,7 +63,9 @@ test('perfil sem o registro da permissão também é bloqueado', async () => {
     const token = await system.login('comum')
     await system.tables.user.update({ idProfile: 2 }, { where: { idUser: 2 } })
 
-    assert.equal((await system.request('GET', '/findAllEquipment', { token })).status, 403)
+    for (const route of ['/findAllEquipment', '/findAllUser', '/findIdUser/1']) {
+        assert.equal((await system.request('GET', route, { token })).status, 403, route)
+    }
 })
 
 test('upload só grava o arquivo depois de conferir login e permissão', async () => {
