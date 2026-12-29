@@ -25,11 +25,11 @@ const importSpreadsheet = async (values = [[100, 1234.56], [200, 10]], dates = p
 }
 
 // Como a planilha da locadora: textos acima, colunas mescladas (com vazios no meio) e uma linha de total no fim
-const rentalSpreadsheet = ({ branches = ['CENTRO', 'CENTRO'], above = [], header = 'Nº K&M' } = {}) => {
+const rentalSpreadsheet = ({ branches = ['CENTRO', 'CENTRO'], above = [], below = [], header = 'Nº K&M' } = {}) => {
     const rows = [['LOCADORA'], ...above, [],
         ['', '', '', header, '', 'Proposta', 'Cliente', 'Descrição', 'Início', 'Fim', 'Entrada', 'Saída', 'Dias', '', 'Valor'],
         ...branches.map((branch, index) => ['', '', '', 100 + index, '', 'PL1', branch, 'MONITOR', '01/01/2026', '', '', '', 'Mensal', '', 21.99]),
-        ['', '', '', '', '', '', '', 'TOTAL', '', '', '', '', '', '', 43.98]]
+        ['', '', '', '', '', '', '', 'TOTAL', '', '', '', '', '', '', 43.98], ...below]
     const book = xlsx.utils.book_new()
     xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), 'Dados')
     const form = new FormData()
@@ -44,8 +44,15 @@ test('lê as células, o período e a filial da planilha, sem gravar nada', asyn
     const { status, body } = await inspect({ branches: [name, name], above: [['Período: 30/03/2026 a 30/04/2026']] })
 
     assert.equal(status, 200)
-    assert.deepEqual(body, { cell1: 'D4', cell2: 'O6', total: 2, initPeriod: '2026-03-30', finishPeriod: '2026-04-30', idBranch })
+    assert.deepEqual(body, { cell1: 'D4', cell2: 'O6', total: 2, ignored: 0, initPeriod: '2026-03-30', finishPeriod: '2026-04-30', idBranch })
     assert.equal(await system.tables.equipmentRental.count(), 0)
+})
+
+test('lê só a primeira tabela e informa quantas linhas ficaram na segunda', async () => {
+    const line = (codProd) => ['', '', '', codProd, '', 'PL2', 'CENTRO', 'TECLADO', '', '', '', '', '', '', 5]
+    const below = [[], ['Outros'], ['', '', '', 'Nº K&M', '', 'Proposta', 'Cliente', 'Descrição', '', '', '', '', '', '', 'Valor'], line(900), line(901), line(902)]
+    const { body } = await inspect({ below })
+    assert.deepEqual([body.cell1, body.cell2, body.total, body.ignored], ['D3', 'O5', 2, 3])
 })
 
 test('as células lidas importam só as linhas de equipamento, sem o total', async () => {

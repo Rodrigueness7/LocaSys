@@ -47,14 +47,19 @@ const inspectXlsx = (buffer) => {
     const codeColumn = columnOf(titles.codProd)
     const hasCode = (cells) => cells?.some(({ c, cell }) => c === codeColumn && cell.t === 'n') ?? false
 
-    const lastRow = rows.findLastIndex((cells, index) => index > headerRow && hasCode(cells))
-    if (lastRow === -1) return null
+    // A planilha pode ter outra tabela embaixo. A primeira termina na primeira linha sem código
+    const below = Array.from(rows.slice(headerRow + 1))
+    const end = below.findIndex(cells => !hasCode(cells))
+    const table = end === -1 ? below : below.slice(0, end)
+    if (table.length === 0) return null
 
-    const table = rows.slice(headerRow + 1, lastRow + 1).filter(hasCode)
+    const lastRow = headerRow + table.length
     return {
         cell1: xlsx.utils.encode_cell({ r: headerRow, c: Math.min(...columns) }),
         cell2: xlsx.utils.encode_cell({ r: lastRow, c: Math.max(...columns) }),
         total: table.length,
+        // Linhas com código que ficaram de fora, para a tela avisar
+        ignored: below.slice(table.length).filter(hasCode).length,
         ...findPeriod(rows.slice(0, headerRow).filter(Boolean)),
         texts: table.map(cells => cells.filter(({ c, cell }) => cell.t === 's' && !columns.includes(c)).map(({ cell }) => cell.v))
     }
