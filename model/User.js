@@ -279,9 +279,10 @@ class User {
     
         const existUser = await tbUser.findOne({ where: { username: username } })
 
-        let passwordVerification = await checkPassword(password, existUser.dataValues.password) 
+        // Mesma mensagem para usuário inexistente, inativado, sem senha ou senha errada
+        const canLogin = existUser && existUser.deletionDate === null && existUser.password
 
-        if (!existUser || !passwordVerification) {
+        if (!canLogin || !(await checkPassword(password, existUser.password))) {
             throw new Error('Username or password invalid')
         }
         let idUser = existUser.dataValues.idUser
@@ -330,6 +331,10 @@ class User {
 
     static async inactivate(req, data, res) {
         const dataUser = await tbUser.findByPk(req.params.id)
+
+        if (!dataUser) {
+            throw new Error('User not found')
+        }
 
         dataUser.deletionDate = new Date(data.split('/').reverse().join('-')).toISOString().split('T')[0]
 

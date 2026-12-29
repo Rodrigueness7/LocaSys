@@ -54,7 +54,7 @@ const update = async (req, res) => {
 
 const inactivate = async (req, res) => {
     try {
-        User.inactivate(req, req.body.deletionDate, res)
+        await User.inactivate(req, req.body.deletionDate, res)
     } catch (error) {
         res.status(400).json({ errorMessage: error.message })
     }

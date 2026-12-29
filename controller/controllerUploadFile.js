@@ -9,9 +9,10 @@ const uploadFile = (req, res) => {
 
 }
 
-const deleteFile = (req, res) => {
+const deleteFile = async (req, res) => {
     try {
-        storage.deleteFile(res)
+        await storage.deleteFile()
+        res.status(200).json({ successMessage: 'Files deleted successfully' })
     } catch (error) {
         res.status(400).json({ errorMessage: error.message })
     }
