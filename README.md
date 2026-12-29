@@ -150,5 +150,18 @@ Digite:
 - `S` para criar as tabelas
 - `Y` caso esteja usando teclado/layout em inglês
 
+## Testes
 
+Os testes usam um banco separado, com o nome de `db_name` seguido de `_test`. Ele é apagado e criado de novo a cada execução. O banco do sistema não é alterado.
 
+O usuário do banco precisa de permissão para criar esse banco de teste:
+
+```sql
+GRANT ALL PRIVILEGES ON seu_database_test.* TO 'seu_username'@'localhost';
+```
+
+Requer Node 20 ou maior. Para executar:
+
+```bash
+npm test
+```

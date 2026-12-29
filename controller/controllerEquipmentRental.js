@@ -8,10 +8,7 @@ const addFile = async (req, res) => {
   try {
     const items = await xlsx.readXlsx(req.body);
 
-    await Promise.all(items.map(async item => {
-      const equipmentRental = new EquipmentRental(item);
-      await equipmentRental.insert(equipmentRental);
-    }));
+    await EquipmentRental.insertAll(items.map(item => new EquipmentRental(item)));
 
     const branch = await tbBranch.findOne({where: {idBranch: req.body.idBranch}})
     const initPeriod = new Date(items.find(item => item).initPeriod).toLocaleDateString('pt-br', {timeZone: 'UTC'})

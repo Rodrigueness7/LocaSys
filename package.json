@@ -5,7 +5,8 @@
   "scripts": {
     "migrate": "sequelize-cli db:migrate",
     "start": "npm run migrate && node index.js",
-    "dev": "npm run migrate && node index.js"
+    "dev": "npm run migrate && node index.js",
+    "test": "node --test --test-concurrency=1"
   },
   "keywords": [],
   "author": "",

@@ -159,15 +159,20 @@ class EquipmentRental {
         return this.finishPeriod = new Date(value.split('/').reverse().join('-'))
     }
 
-     async insert(data) {
-        const findDate = await tbEquipmentRental.findAll({where: {[Op.and]: [{initPeriod: data.initPeriod}, {finishPeriod: data.finishPeriod}, {idBranch: data.idBranch}]}})
+    // Confere o período uma vez e grava tudo em um comando só: ou entram todas as linhas, ou nenhuma
+    static async insertAll(data) {
+        if (data.length === 0) {
+            throw new Error('There is no data')
+        }
 
-        
-        if(findDate.length > 0) {
+        const { initPeriod, finishPeriod, idBranch } = data[0]
+        const existPeriod = await tbEquipmentRental.findOne({ where: { initPeriod, finishPeriod, idBranch } })
+
+        if (existPeriod) {
             throw new Error('This period already exists for this branch.')
         }
- 
-        await tbEquipmentRental.create(data)
+
+        await tbEquipmentRental.bulkCreate(data)
     }
 
     static async selectAll(res) {
