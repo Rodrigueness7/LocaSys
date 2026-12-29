@@ -3,6 +3,7 @@ const tbContact = require('../constant/tbContact')
 const tbEquipment = require('../constant/tbEquipment')
 const AddLog = require('../constant/addLog')
 const { Op } = require('sequelize')
+const { isValidEmail } = require('../constant/emailFormat')
 
 class Supplier {
 
@@ -63,7 +64,7 @@ class Supplier {
             return this.email = null
         }
 
-        if(!value.match(/^[a-zA-Z0-9_.+]*[a-zA-Z][a-zA-Z0-9_.+]*@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/)) {
+        if(!isValidEmail(value)) {
             throw new Error('Email is not valid')
         }
         return this.email = value

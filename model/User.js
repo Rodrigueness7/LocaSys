@@ -7,6 +7,7 @@ const AddLog = require('../constant/addLog')
 const { DecryptToken } = require('../constant/decodeToken')
 const tbUser = require('../constant/tbUser')
 const { cryptPassword, checkPassword } = require('../constant/crypt')
+const { isValidEmail } = require('../constant/emailFormat')
 
 class User {
     idUser
@@ -139,7 +140,7 @@ class User {
             return this.email = null
         }
 
-        if (!value.match(/^[a-zA-Z0-9_.+]*[a-zA-Z][a-zA-Z0-9_.+]*@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/)) {
+        if (!isValidEmail(value)) {
             throw new Error('Email is not valid')
         }
         return this.email = value
@@ -198,12 +199,9 @@ class User {
     static async selectId(req, res) {
         await tbUser.findByPk(req.params.id, {
             attributes: ['idUser', 'username', 'firstName', 'lastName',
-                'cpf', 'email', 'password'], include: [{ model: tbProfile, attributes: ['profile'] }]
+                'cpf', 'email'], include: [{ model: tbProfile, attributes: ['profile'] }]
         }).then(
             idUser => {
-                if (DecryptToken(req).permission.find(itens => itens == 14) === undefined) {
-                    delete idUser.dataValues.password
-                }
                 res.status(200).json(idUser.dataValues)
             }
         )
@@ -213,17 +211,11 @@ class User {
 
         const result = (await tbUser.findAll({
             attributes: ['idUser', 'username', 'firstName', 'lastName',
-                'cpf', 'email', 'password', 'deletionDate'],
+                'cpf', 'email', 'deletionDate'],
             include: [{ model: tbProfile, attributes: ['idProfile','profile'] }], where: { deletionDate: null }
         })).map(
             allUser => allUser.dataValues
         )
-        if (DecryptToken(req).permission.find(itens => itens == 14) === undefined) {
-            result.map(itens => {
-                delete itens.password
-            })
-        }
-
         res.status(200).json(result)
     }
 

@@ -33,7 +33,11 @@ test('rota protegida recusa quem não tem token ou tem token inválido', async (
     assert.equal((await system.request('GET', '/findAllEquipment', { token: 'invalido' })).status, 401)
 })
 
-test('a lista de usuários não devolve o hash das senhas', { todo: 'falha conhecida: /findAllUser devolve o hash' }, async () => {
-    const { body } = await system.request('GET', '/findAllUser', { token: await system.login('admin') })
-    assert.ok(body.every(user => user.password === undefined))
+test('o hash das senhas não é devolvido para ninguém', async () => {
+    const token = await system.login('admin')
+    const { body: list } = await system.request('GET', '/findAllUser', { token })
+    const { body: user } = await system.request('GET', '/findIdUser/2', { token })
+
+    assert.ok(list.length > 0)
+    assert.ok([...list, user].every(item => !('password' in item)))
 })

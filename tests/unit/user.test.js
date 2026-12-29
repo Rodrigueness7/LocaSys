@@ -47,7 +47,7 @@ test('e-mail é opcional, mas precisa ser válido', () => {
     }
 })
 
-test('aceita e-mail com hífen antes do @', { todo: 'falha conhecida: ana-silva@example.com é recusado' }, () => {
+test('aceita e-mail com hífen antes do @', () => {
     const email = 'ana-silva@example.com'
     assert.equal(create({ email, confirmationEmail: email }).email, email)
 })

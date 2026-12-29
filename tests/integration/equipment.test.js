@@ -81,8 +81,10 @@ test('valor não aparece na lista para quem não tem a permissão', async () => 
     assert.ok(!('value' in body[0]))
 })
 
-test('edita equipamento sem código', { todo: 'falha conhecida: a API recusa quando há mais de um sem código' }, async () => {
+test('edita equipamento sem código, mesmo quando existem outros sem código', async () => {
     await system.tables.equipment.create({ idEquipment: 2, ...data({ codProd: null }) })
     await system.tables.equipment.create({ idEquipment: 3, ...data({ codProd: null }) })
     assert.equal((await send('PUT', '/updateEquipment/2', data({ codProd: null, equipment: 'HP' }))).status, 200)
+    assert.equal((await find(2)).equipment, 'HP')
+    assert.equal((await find(3)).equipment, 'Dell')
 })

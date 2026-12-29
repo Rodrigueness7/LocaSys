@@ -261,10 +261,11 @@ class Equipment {
     }
 
     async update(req, data, res) {
-        const existEquipment = await tbEquipment.findAll({ where: { codProd: data.codProd } })
+        // Vários equipamentos podem ficar sem código, então só há repetição quando existe um código
+        const existEquipment = data.codProd == null ? [] : await tbEquipment.findAll({ where: { codProd: data.codProd } })
 
         if (existEquipment.find(value => value.dataValues.idEquipment != req.params.idEquipment)) {
-            throw new Error('Exist already equipment registered:' + ' (' + (existEquipment.filter(value => value.dataValues.idEquipment != req.params.id)
+            throw new Error('Exist already equipment registered:' + ' (' + (existEquipment.filter(value => value.dataValues.idEquipment != req.params.idEquipment)
                 .map(value => value.dataValues.codProd).join(', ').concat(') ')))
         }
         const alterEquipment = await tbEquipment.findByPk(req.params.idEquipment)
