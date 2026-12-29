@@ -114,6 +114,7 @@ test('devolve e reativa o equipamento', async () => {
     assert.equal((await send('PUT', '/returnEquipment/1', { returnDate: '2026-02-28', idSituation: 5 })).status, 200)
     let saved = await find()
     assert.equal(saved.idSituation, 5)
+    assert.deepEqual([saved.idUser, saved.idSector], [null, null])
     assert.equal(new Date(saved.returnDate).toISOString().slice(0, 10), '2026-02-28')
 
     assert.equal((await send('PUT', '/reactivateEquipment/1', { entryDate: '2026-03-01', idBranch: 2, idSituation: 4 })).status, 200)

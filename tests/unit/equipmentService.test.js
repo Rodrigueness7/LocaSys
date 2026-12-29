@@ -90,8 +90,10 @@ test('transferir muda só o local, o usuário, o tipo e a situação', async () 
 })
 
 test('devolver grava a data e reativar a remove', async () => {
+    Object.assign(current, { idUser: 5, idSector: 2 })
     await equipmentService.giveBack(1, { returnDate: '28/02/2026', idSituation: 5 }, admin)
     assert.deepEqual([current.returnDate, current.idSituation], ['2026-02-28', 5])
+    assert.deepEqual([current.idUser, current.idSector], [null, null])
 
     Object.assign(current, { idUser: 5, idSector: 2 })
     await equipmentService.reactivate(1, { entryDate: '2026-03-01', idSituation: 4 }, admin)

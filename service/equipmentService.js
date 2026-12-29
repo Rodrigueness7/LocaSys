@@ -153,7 +153,10 @@ const transfer = async (idEquipment, { idBranch, idTypeEquipment, idSituation, .
     await logService.register({ action: 'Transferido', description: `Transferido Código ${current.codProd}`, idUser: currentUser.idUser })
 }
 
+// Devolvido não fica no nome de ninguém. Quem estava com ele continua registrado no histórico da devolução
 const giveBack = (idEquipment, { returnDate, idSituation, updatedAt }, currentUser) => change(idEquipment, {
+    idUser: null,
+    idSector: null,
     returnDate: returnDate == null ? null : toDateOnly(returnDate),
     idSituation,
     dtSituation: now()
