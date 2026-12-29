@@ -159,8 +159,9 @@ const giveBack = (idEquipment, { returnDate, idSituation, updatedAt }, currentUs
     dtSituation: now()
 }, 'Devolvido', currentUser.idUser, updatedAt)
 
-// Volta sem usuário e sem setor, para não ficar no nome de quem o devolveu
-const reactivate = (idEquipment, { entryDate, idSituation, updatedAt }, currentUser) => change(idEquipment, {
+// Volta sem usuário e sem setor, para não ficar no nome de quem o devolveu. Sem filial informada, mantém a atual
+const reactivate = (idEquipment, { entryDate, idBranch, idSituation, updatedAt }, currentUser) => change(idEquipment, {
+    ...(idBranch && { idBranch }),
     idUser: null,
     idSector: null,
     returnDate: null,

@@ -99,6 +99,14 @@ test('devolver grava a data e reativar a remove', async () => {
     assert.deepEqual([current.idUser, current.idSector], [null, null])
 })
 
+test('reativar muda para a filial informada e, sem ela, mantém a atual', async () => {
+    current.idBranch = 1
+    await equipmentService.reactivate(1, { entryDate: '2026-03-01', idSituation: 4 }, admin)
+    assert.equal(current.idBranch, 1)
+    await equipmentService.reactivate(1, { entryDate: '2026-03-01', idBranch: 2, idSituation: 4 }, admin)
+    assert.equal(current.idBranch, 2)
+})
+
 test('transferir grava histórico só quando muda filial, usuário ou setor', async () => {
     Object.assign(current, { idBranch: 1, idUser: 5, idSector: 2, idTypeEquipment: 1 })
     const place = { idBranch: 1, idUser: 5, idSector: 2, idSituation: 1 }
