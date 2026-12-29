@@ -1,62 +1,25 @@
-const Profile_permission = require('../model/Profile_permission')
+const profilePermissionService = require('../service/profilePermissionService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        await Promise.all(req.body.map(async values => {
-            const profile_permission = new Profile_permission(values)
-            await profile_permission.insert(profile_permission, values.profile)
-        }))
-        res.status(201).json({ successMessage: 'Add successfuly' })
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => profilePermissionService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Profile_permission.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => profilePermissionService.findById(req.params.id))
 
-const findId = async (req, res) => {
-    try {
-        await Profile_permission.selectId(req.params.id, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findSectionIdProfile = handleRequest((req) => profilePermissionService.findByProfile(req.params.id))
 
-const findSectionIdProfile = async (req, res) => {
-    try {
-        await Profile_permission.selectPermissionIdProfile(req.params.id, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await profilePermissionService.create(req.body)
+    return { successMessage: 'Add successfuly' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        await Promise.all(req.body.map(async (values) => {
-            const profile_permission = new Profile_permission(values);
+const update = handleRequest(async (req) => {
+    await profilePermissionService.update(req.body)
+    return { successMessage: 'Updated successfully' }
+})
 
-            await profile_permission.update(values);
-        }));
-
-        res.status(200).json({ successMessage: 'Updated successfully' });
-    } catch (error) {
-        res.json({ errorMessage: error.message });
-    }
-}
-
-
-const remover = async (req, res) => {
-    try {
-        await Profile_permission.delete(req, res)
-    } catch (error) {
-        res.status(200).json({ errorMessage: error.message })
-    }
-}
+const remover = handleRequest(async (req) => {
+    await profilePermissionService.removeByProfile(req.params.idProfile)
+    return { successMessage: 'Deleted successfully' }
+})
 
 module.exports = { add, findId, findSectionIdProfile, findAll, update, remover }

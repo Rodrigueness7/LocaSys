@@ -1,7 +1,7 @@
 const { Op } = require('sequelize')
 const tbProfile = require('../constant/tbProfile')
 const tbEquipment = require('../constant/tbEquipment')
-const Profile_permission = require('../model/Profile_permission')
+const profilePermissionService = require('../service/profilePermissionService')
 const jwt = require('jsonwebtoken')
 const AddLog = require('../constant/addLog')
 const { DecryptToken } = require('../constant/decodeToken')
@@ -266,7 +266,7 @@ class User {
         let idUser = existUser.dataValues.idUser
         let user = existUser.dataValues.username
         let idProfile = existUser.dataValues.idProfile
-        let permission = (await Profile_permission.selectSection(idProfile)).map(itens => itens.dataValues.idPermission)
+        let permission = await profilePermissionService.findAllowedIds(idProfile)
 
         const token = jwt.sign({ idUser, user, idProfile, permission }, process.env.secret_key, { expiresIn: '24h' })
 

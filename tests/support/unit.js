@@ -12,12 +12,11 @@ Object.assign(process.env, {
 const { mock } = require('node:test')
 const jwt = require('jsonwebtoken')
 
-const requestOf = (data = {}, changes = {}) => ({
-    headers: { authorization: jwt.sign({ idUser: 1, idProfile: 1, permission: [], ...data }, process.env.secret_key) },
-    params: {},
-    body: {},
-    ...changes
-})
+// Requisição como chega ao controller: com o token e o usuário já identificado por verifyToken
+const requestOf = (data = {}, changes = {}) => {
+    const user = { idUser: 1, idProfile: 1, permission: [], ...data }
+    return { headers: { authorization: jwt.sign(user, process.env.secret_key) }, user, params: {}, body: {}, ...changes }
+}
 
 // Guarda a resposta que o Express enviaria
 const createResponse = () => ({
