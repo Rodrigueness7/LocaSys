@@ -1,45 +1,23 @@
-const Contact = require('../model/Contact')
+const contactService = require('../service/contactService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const contact = new Contact(req.body)
-        await contact.insert(contact, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => contactService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Contact.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => contactService.findById(req.params.id))
 
-const findId = async (req, res) => {
-    try {
-        await Contact.selectId(req.params.id, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await contactService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const contact = new Contact(req.body)
-        await contact.update(contact, req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await contactService.update(req.params.id, req.body, req.user.idUser)
+    return { successMessage: 'Updated successfully' }
+})
 
-const inactivate = async (req, res) => {
-    try {
-        await Contact.inactivate(req, req.body.deletionDate, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const inactivate = handleRequest(async (req) => {
+    await contactService.inactivate(req.params.id, req.body.deletionDate, req.user.idUser)
+    return { successMessage: 'Successfully inactivated' }
+})
 
 module.exports = { add, findAll, inactivate, findId, update }

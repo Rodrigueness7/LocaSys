@@ -1,46 +1,23 @@
-const Permission = require('../model/Permission')
+const permissionService = require('../service/permissionService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const permission = new Permission(req.body)
-        await permission.insert(permission, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => permissionService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Permission.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => permissionService.findById(req.params.id))
 
-const find = async (req, res) => {
-    try {
-        await Permission.select(res, req.params.id)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await permissionService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successufully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const permission = new Permission(req.body)
-        await permission.update(permission, req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await permissionService.update(req.params.id, req.body, req.user.idUser)
+    return { successMessage: 'updated successfully' }
+})
 
-const remover = async (req, res) => {
-    try {
-        await Permission.removerPermission(req, res)
-    } catch (error) {
-        res.status(200).json({ errorMessage: error.message })
-    }
-}
-
+const remover = handleRequest(async (req) => {
+    await permissionService.remove(req.params.id, req.user.idUser)
+    return { successMessage: 'Delete successfully' }
+})
 
 module.exports = { add, findAll, find, update, remover }

@@ -1,46 +1,23 @@
-const Profile = require('../model/Profile')
+const profileService = require('../service/profileService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const profile = new Profile(req.body)
-        await profile.insert(profile, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => profileService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await Profile.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => profileService.findById(req.params.id))
 
-const find = async (req, res) => {
-    try {
-        await Profile.select(req.params.id, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await profileService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const profile = new Profile(req.body)
-        await profile.update(req, profile, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await profileService.update(req.params.id, req.body, req.user.idUser)
+    return { successMessage: 'Updated successfully' }
+})
 
-const remover = async (req, res) => {
-    try {
-        await Profile.delete(req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
+const remover = handleRequest(async (req) => {
+    await profileService.remove(req.params.id, req.user.idUser)
+    return { successMessage: 'Delete profile' }
+})
 
 module.exports = { add, findAll, find, update, remover }

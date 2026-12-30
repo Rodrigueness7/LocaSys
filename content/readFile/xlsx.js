@@ -1,6 +1,7 @@
 const fs = require('fs').promises
 const xlsx = require('xlsx')
 const { changeKeyObejct } = require('../../constant/changeKeyObejct')
+const { findTitles } = require('./rentalColumns')
 
 const readXlsx = async (req) => {
 
@@ -21,17 +22,14 @@ const readXlsx = async (req) => {
     const sheetName = workbook.SheetNames[0]
     const sheet = workbook.Sheets[sheetName]
     const jsonData = xlsx.utils.sheet_to_json(sheet, {range: `${cell1}:${cell2}`})
+    const [header = []] = xlsx.utils.sheet_to_json(sheet, {range: `${cell1}:${cell2}`, header: 1})
+    const titles = findTitles(header)
 
     jsonData.map(async data => {
-        changeKeyObejct(data, 'codProd', ['Nº K&M'])
-        changeKeyObejct(data, 'proposal', ['Proposta'])
-        changeKeyObejct(data, 'description', ['Descrição'])
-        changeKeyObejct(data, 'init', ['Início'])
-        changeKeyObejct(data, 'finish', ['Fim'])
-        changeKeyObejct(data, 'entry', ['Entrada'])
-        changeKeyObejct(data, 'output', ['Saída'])
-        changeKeyObejct(data, 'value', ['Valor'])
-        
+        for (const [field, title] of Object.entries(titles)) {
+            changeKeyObejct(data, field, title)
+        }
+
         const regex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
         data.init = !regex.test(data.init) ? null : data.init
         data.finish = !regex.test(data.finish) ? null : data.finish

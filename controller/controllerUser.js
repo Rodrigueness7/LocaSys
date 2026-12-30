@@ -1,63 +1,34 @@
+const userService = require('../service/userService')
+const authService = require('../service/authService')
+const { handleRequest } = require('./handleRequest')
 
-const User = require('../model/User')
+const login = handleRequest(async (req) => {
+    const token = await authService.login(req.body.username, req.body.password)
+    return { successMessage: 'Logged in user', token }
+})
 
+const findAll = handleRequest(() => userService.findAll())
 
-const add = async (req, res) => {
-    try {
-        const user = new User(req.body, req)
-        await user.insert(user, req.body.username, req.body.email, res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => userService.findById(req.params.id))
 
-const findAll = async (req, res) => {
-    try {
-        await User.selectAll(res, req)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => userService.find(req.body))
 
-const findId = async (req, res) => {
-    try {
-        await User.selectId(req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await userService.create(req.body, req.user)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const find = async (req, res) => {
-    try {
-        await User.select(req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    const { hasEquipment } = await userService.update(req.params.id, req.body, req.user)
 
-const login = async (req, res) => {
-    try {
-        await User.login(req.body.username, req.body.password, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+    return hasEquipment
+        ? { successMessageObs: 'Updated with success, but was only updated Cpf, E-mail and Profile, since exist registered of equipments for this user' }
+        : { successMessage: 'Update with successfully' }
+})
 
-const update = async (req, res) => {
-    try {
-        const user = new User(req.body, req)
-        await user.update(user, req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-const inactivate = async (req, res) => {
-    try {
-        await User.inactivate(req, req.body.deletionDate, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const inactivate = handleRequest(async (req) => {
+    await userService.inactivate(req.params.id, req.body.deletionDate, req.user)
+    return { successMessage: 'Successfully inactivated' }
+})
 
 module.exports = { add, findAll, findId, find, login, update, inactivate }

@@ -1,21 +1,8 @@
-const Log = require('../model/Log')
+const logService = require('../service/logService')
+const { handleRequest } = require('./handleRequest')
 
-const findAllLog = async (req, res) => {
-    try {
-        await Log.selectAllLog(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAllLog = handleRequest(() => logService.findAll())
 
-const findLog = async (req, res) => {
-    try {
-        await Log.selectLog(req.body.dateInit, req.body.dateFinish, req.body.action, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
-
-
+const findLog = handleRequest((req) => logService.find(req.body))
 
 module.exports = { findAllLog, findLog }

@@ -1,20 +1,12 @@
 const storage = require('../content/storageFile/storage')
+const { handleRequest } = require('./handleRequest')
 
-const uploadFile = (req, res) => {
-    try {
-        res.status(200).json({ successMessage: "file upload successful" })
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
+// O arquivo já foi gravado pelo multer, na rota
+const uploadFile = handleRequest(() => ({ successMessage: 'file upload successful' }))
 
-}
+const deleteFile = handleRequest(async () => {
+    await storage.deleteFile()
+    return { successMessage: 'Files deleted successfully' }
+})
 
-const deleteFile = async (req, res) => {
-    try {
-        await storage.deleteFile()
-        res.status(200).json({ successMessage: 'Files deleted successfully' })
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
 module.exports = { uploadFile, deleteFile }

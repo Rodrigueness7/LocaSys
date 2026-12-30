@@ -6,9 +6,9 @@ const {checkAcess} = require('../controller/checkAcess')
 
 routeUser.get('/findAllUser', verifyToken, checkAcess('user'), controller.findAll)
 routeUser.get('/findUser', verifyToken, checkAcess('user'), controller.find)
-routeUser.get('/findIdUser/:id', verifyToken, controller.findId)
+routeUser.get('/findIdUser/:id', verifyToken, checkAcess('user'), controller.findId)
 routeUser.post('/login', controller.login)
-routeUser.post('/addUser', checkAcess('user'), controller.add)
+routeUser.post('/addUser', verifyToken, checkAcess('user'), controller.add)
 routeUser.put('/updateUser/:id', verifyToken, checkAcess('user'), controller.update)
 routeUser.put('/inactivateUser/:id', verifyToken, checkAcess('user'), controller.inactivate)
 

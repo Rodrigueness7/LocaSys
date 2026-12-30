@@ -1,35 +1,17 @@
-const tbSituation = require('../constant/tbSituation')
+const db = require('../database/db')
+const { Sequelize } = require('sequelize')
 
-class Situation {
-    idSituation
-    situation
-
-    constructor(idSituation, situation) {
-        this._idSituation = idSituation
-        this._situation = situation
-    }
-
-    get _idSituation() {
-        return this.idSituation
-    }
-
-    get _situation() {
-        return this.situation
-    }
-
-
-
-   static async select(res) {
-        const result = (await tbSituation.findAll({attributes: ['idSituation', 'situation']})).map(situation => situation.dataValues)
-        res.status(200).json(result)
-    }
-
-    static async find(id, res) {
-        const result = await tbSituation.findOne({ where: { idSituation: id } })    
-        res.status(200).json(result)
-    }
-
-
-}
+const Situation = db.define('Situations', {
+  idSituation: {
+    allowNull: false,   
+    autoIncrement: true,
+    primaryKey: true,
+    type: Sequelize.INTEGER
+  },
+    situation: {
+    type: Sequelize.STRING(40),
+    allowNull: false
+  }
+})
 
 module.exports = Situation

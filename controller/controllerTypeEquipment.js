@@ -1,46 +1,23 @@
-const TypeEquipment = require('../model/TypeEquipment')
+const typeEquipmentService = require('../service/typeEquipmentService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const typeEquipment = new TypeEquipment(req.body)
-        await typeEquipment.insert(typeEquipment, res, req)
-    } catch (error) {
-        res.status(400).json({errorMessage: error.message})
-    }
-}
+const findAll = handleRequest(() => typeEquipmentService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await TypeEquipment.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => typeEquipmentService.findById(req.params.idTypeEquipment))
 
-const findId = async (req, res) => {
-    try {
-        await TypeEquipment.selectId(req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await typeEquipmentService.create(req.body, req.user.idUser)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const typeEquipment = new TypeEquipment(req.body)
-        await typeEquipment.update(req, typeEquipment, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await typeEquipmentService.update(req.params.idTypeEquipment, req.body, req.user.idUser)
+    return { successMessage: 'Updated successfully' }
+})
 
-const remover = async (req, res) => {
-    try {
-        await TypeEquipment.delete(req, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const remover = handleRequest(async (req) => {
+    await typeEquipmentService.remove(req.params.idTypeEquipment, req.user.idUser)
+    return { successMessage: 'Delete Type Equipment' }
+})
 
-
-module.exports = {add, findAll, findId, update, remover}
+module.exports = { add, findAll, findId, update, remover }

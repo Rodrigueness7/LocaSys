@@ -13,4 +13,8 @@ let finishConv = (value) => {
 }
 
 
-module.exports = {dateLocalTime, initConv, finishConv}
+// Aceitam dia/mês/ano ou ano-mês-dia
+let toDate = (value) => value == null ? null : new Date(value.split('/').reverse().join('-'))
+let toDateOnly = (value) => toDate(value).toISOString().split('T')[0]
+
+module.exports = {dateLocalTime, initConv, finishConv, toDate, toDateOnly}

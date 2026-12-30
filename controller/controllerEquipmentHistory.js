@@ -1,45 +1,20 @@
-const EquipmentHistory = require('../model/EquipmentHistory')
+const equipmentHistoryService = require('../service/equipmentHistoryService')
+const { handleRequest } = require('./handleRequest')
 
-const add = async (req, res) => {
-    try {
-        const equipmentHistory = new EquipmentHistory(req.body)
-        await equipmentHistory.insert(equipmentHistory, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findAll = handleRequest(() => equipmentHistoryService.findAll())
 
-const findAll = async (req, res) => {
-    try {
-        await EquipmentHistory.selectAll(res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const findId = handleRequest((req) => equipmentHistoryService.findById(req.params.idEquipmentHistory))
 
-const findId = async (req, res) => {
-    try {
-        await EquipmentHistory.selectId(req.params.idEquipmentHistory, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const find = handleRequest((req) => equipmentHistoryService.find(req.body))
 
-const find = async (req, res) => {
-    try {
-        await EquipmentHistory.select(req.body, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const add = handleRequest(async (req) => {
+    await equipmentHistoryService.create(req.body, req.user)
+    return { successMessage: 'Add successfully' }
+}, 201)
 
-const update = async (req, res) => {
-    try {
-        const equipmentHistory = new EquipmentHistory(req.body)
-        await equipmentHistory.update(equipmentHistory, req.params.idEquipmentHistory, res)
-    } catch (error) {
-        res.status(400).json({ errorMessage: error.message })
-    }
-}
+const update = handleRequest(async (req) => {
+    await equipmentHistoryService.update(req.params.idEquipmentHistory, req.body)
+    return { successMessage: 'Updated successfully' }
+})
 
 module.exports = { add, findAll, findId, find, update }
